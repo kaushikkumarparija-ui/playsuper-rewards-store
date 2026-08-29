@@ -8,8 +8,9 @@ import {
 
 const SKINS = [
   { id: "playsuper", name: "PlaySuper", note: "Light purple SaaS default" },
-  { id: "neotiffin", name: "Neo-Tiffin", note: "Cyberpunk neon" },
+  { id: "carromclub", name: "Carrom Club", note: "Board-game classic — maps to CallBreak & World of Carrom" },
   { id: "sugarrush", name: "Sugar Rush", note: "Bright casual-puzzle" },
+  { id: "neotiffin", name: "Neo-Tiffin", note: "Cyberpunk — stress-test" },
 ];
 
 function guardrailState(avgPrice) {

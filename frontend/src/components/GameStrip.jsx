@@ -35,11 +35,11 @@ export function GameStrip() {
 
       <div className="tt-gamestrip-info">
         <div className="tt-gamestrip-label">
-          NEO-TIFFIN <span className="tt-gamestrip-slash">/</span>{" "}
-          <span className="tt-gamestrip-locale">Neo-Mumbai 2087</span>
+          Tiffin Tycoon <span className="tt-gamestrip-slash">·</span>{" "}
+          <span className="tt-gamestrip-locale">Lvl {state.level}</span>
         </div>
         <div className="tt-gamestrip-level" data-testid="game-level">
-          LVL <b>{state.level}</b> · {state.ordersServed} orders
+          {state.ordersServed} orders served
         </div>
         {goalReward && (
           <div className="tt-gamestrip-goal" data-testid="gamestrip-goal">

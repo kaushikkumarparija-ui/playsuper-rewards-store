@@ -88,6 +88,27 @@
     --phone-body-font: "Rajdhani", sans-serif;
 }
 
+/* ===== CARROM CLUB — board-game classic ===== */
+[data-skin="carromclub"] {
+    --phone-bg: #0d3323;
+    --phone-bg-grad:
+        radial-gradient(600px 500px at 100% 0%, rgba(212,169,74,0.18), transparent 55%),
+        linear-gradient(180deg, #0d3323 0%, #133e2c 100%);
+    --phone-surface: #18543b;
+    --phone-text: #f5ebd3;
+    --phone-text-dim: #d0be92;
+    --phone-accent: #d4a94a;
+    --phone-accent-2: #b06a3c;
+    --phone-line: rgba(212,169,74,0.4);
+    --phone-display-font: "Poppins", sans-serif;
+    --phone-body-font: "Poppins", sans-serif;
+}
+[data-skin="carromclub"] .tt-phone-bezel {
+    background: linear-gradient(180deg, #1a1a12, #08060a);
+    border-color: rgba(212,169,74,0.4);
+}
+[data-skin="carromclub"] .tt-phone-notch { display: none; }
+
 /* ===== PLAYSUPER — LIGHT PURPLE SAAS DEFAULT ===== */
 [data-skin="playsuper"] {
     --phone-bg: #F7F5FF;

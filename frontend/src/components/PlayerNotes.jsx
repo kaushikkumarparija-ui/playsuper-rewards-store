@@ -44,9 +44,9 @@ export function PlayerNotes({ onOpenStudio }) {
         <span className="tt-notes-h1-accent"> reshuffles</span> as you play.
       </h1>
       <p className="tt-notes-lede">
-        Neo-Tiffin's rewards market. Every card on the phone is driven by one
-        economy object. The list below is why each of the boring-looking
-        choices is deliberate.
+        A tiffin-service simulation, wrapped in a rewards store that reshuffles
+        as you play. Every card on the phone is driven by one economy object.
+        The list below is why each of the boring-looking choices is deliberate.
       </p>
 
       <div className="tt-notes-list">
