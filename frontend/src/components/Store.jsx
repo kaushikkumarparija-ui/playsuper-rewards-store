@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { useEconomy, DISCOVERY_HERO_ID } from "@/context/EconomyContext";
 import { CountingNumber } from "./CountingNumber";
 import { RewardCard } from "./RewardCard";
 import { RewardSheet } from "./RewardSheet";
 import { RewardTrack } from "./RewardTrack";
-import { ChevronLeft, Zap, MapPin, Wallet } from "lucide-react";
+import { GoalBar } from "./GoalBar";
+import { PlayerNotes } from "./PlayerNotes";
+import { ChevronLeft, Play, Zap, MapPin, Wallet, TimerReset, HelpCircle } from "lucide-react";
 
 const TABS = [
   { id: "mall", label: "Mall" },
@@ -25,16 +28,10 @@ function classifyShelf(reward, isAffordable) {
   return "top";
 }
 
-/* ------------------------------------------------------------------
-   The "revealed" phase focused view. Shows only the hero reward with
-   heavy visual weight, no tabs, no track, no shelves. This is the
-   discovery moment — proof through experience.
-   ------------------------------------------------------------------ */
+/* Focused hero view during the discovery replay ("revealed") */
 function DiscoveryHero({ onOpen }) {
-  const { state, coinPriceFor } = useEconomy();
+  const { state } = useEconomy();
   const hero = state.rewards.find((r) => r.id === DISCOVERY_HERO_ID);
-  const coinCost = coinPriceFor(hero);
-
   return (
     <motion.div
       className="tt-discovery-hero"
@@ -48,27 +45,16 @@ function DiscoveryHero({ onOpen }) {
       <div className="tt-discovery-hero-sub">
         No payment. No address. Redeems the second you tap.
       </div>
-
       <div className="tt-discovery-hero-card" style={{ background: hero.color }}>
         <div className="tt-discovery-hero-brand">{hero.brand}</div>
         <div className="tt-discovery-hero-name">{hero.name}</div>
-        <div className="tt-discovery-hero-worth">
-          Worth ₹{hero.originalPrice}
-        </div>
+        <div className="tt-discovery-hero-worth">Worth ₹{hero.originalPrice}</div>
       </div>
-
       <ul className="tt-discovery-hero-bullets">
-        <li>
-          <Zap size={13} /> Instant claim
-        </li>
-        <li>
-          <MapPin size={13} /> No address needed
-        </li>
-        <li>
-          <Wallet size={13} /> Zero cash, zero coins — on the house
-        </li>
+        <li><Zap size={13} /> Instant claim</li>
+        <li><MapPin size={13} /> No address needed</li>
+        <li><Wallet size={13} /> Zero cash, zero coins — on the house</li>
       </ul>
-
       <button
         className="tt-discovery-hero-cta"
         onClick={() => onOpen(hero)}
@@ -78,15 +64,39 @@ function DiscoveryHero({ onOpen }) {
       </button>
       <div className="tt-discovery-hero-fine">
         This one's the studio's welcome. Your {state.balance.toLocaleString("en-IN")}{" "}
-        coins stay yours — keep serving orders to unlock bigger rewards.
+        coins stay yours.
       </div>
     </motion.div>
   );
 }
 
-/* ------------------------------------------------------------------
-   Full store view — track (hero) + shelves beneath it.
-   ------------------------------------------------------------------ */
+function ExpiryRibbon() {
+  const { state } = useEconomy();
+  // Synthetic expiry surface — the oldest ~40% of the balance ages out on the
+  // full expiry window. Wires the studio's slider straight into player UI.
+  const expiringCoins = Math.max(0, Math.round(state.balance * 0.4));
+  const days = state.coinExpiryDays;
+  if (expiringCoins <= 0) return null;
+  const urgent = days <= 14;
+  return (
+    <div
+      className={`tt-expiry-ribbon ${urgent ? "tt-expiry-urgent" : ""}`}
+      data-testid="expiry-ribbon"
+      data-urgent={urgent}
+    >
+      <TimerReset size={11} strokeWidth={2.2} />
+      <span className="tt-expiry-amount">
+        {expiringCoins.toLocaleString("en-IN")}
+      </span>
+      <span className="tt-expiry-coin">🪙</span>
+      <span className="tt-expiry-copy">
+        expire in <b>{days}</b> day{days === 1 ? "" : "s"}
+      </span>
+    </div>
+  );
+}
+
+/* Full store (default view) — track + shelves + demo replay button */
 function FullStore({ onOpen }) {
   const { state, isAffordable, dispatch } = useEconomy();
   const [tab, setTab] = useState("mall");
@@ -108,6 +118,17 @@ function FullStore({ onOpen }) {
 
   return (
     <>
+      <div className="tt-store-demo-row">
+        <button
+          className="tt-store-demo-btn"
+          onClick={() => dispatch({ type: "REPLAY_FIRST_RUN" })}
+          data-testid="watch-firstrun-btn"
+        >
+          <Play size={11} strokeWidth={2.4} fill="currentColor" />
+          Watch first-run
+        </button>
+      </div>
+
       <RewardTrack />
 
       <div className="tt-store-tabs" role="tablist">
@@ -170,12 +191,11 @@ function FullStore({ onOpen }) {
   );
 }
 
-/* ------------------------------------------------------------------
-   Store shell — chooses which of the phases above to render.
-   ------------------------------------------------------------------ */
+/* Store shell */
 export function Store() {
   const { state } = useEconomy();
   const [openReward, setOpenReward] = useState(null);
+  const [whyOpen, setWhyOpen] = useState(false);
 
   const showingHeroOnly = state.discoveryPhase === "revealed";
   const preDiscovery =
@@ -193,6 +213,8 @@ export function Store() {
           <span className="tt-store-balance-coin">🪙</span>
         </div>
       </div>
+
+      {!preDiscovery && !showingHeroOnly && <ExpiryRibbon />}
 
       <div className="tt-store-title">
         {preDiscovery ? (
@@ -223,17 +245,66 @@ export function Store() {
       {preDiscovery && (
         <div className="tt-store-teaser" data-testid="store-teaser">
           <div className="tt-store-teaser-dashed">
-            <div className="tt-store-teaser-eyebrow">Locked</div>
+            <div className="tt-store-teaser-eyebrow">Playing the first-run demo</div>
             <div className="tt-store-teaser-copy">
-              Real rewards from real brands unlock here.
+              Serve an order to trigger the discovery card.
             </div>
           </div>
         </div>
       )}
 
       {showingHeroOnly && <DiscoveryHero onOpen={setOpenReward} />}
-
       {state.discoveryPhase === "done" && <FullStore onOpen={setOpenReward} />}
+
+      {/* Mobile-only sticky bottom goal bar */}
+      {state.discoveryPhase === "done" && <GoalBar />}
+
+      {/* Mobile-only "WHY?" FAB — portalled to body so it's viewport-pinned */}
+      {state.discoveryPhase === "done" && createPortal(
+        <button
+          className="tt-why-fab"
+          onClick={() => setWhyOpen(true)}
+          data-testid="why-fab"
+          aria-label="Why this design?"
+        >
+          <HelpCircle size={14} strokeWidth={2.4} />
+          WHY?
+        </button>,
+        document.body
+      )}
+
+      {createPortal(
+        <AnimatePresence>
+          {whyOpen && (
+            <>
+              <motion.div
+                className="tt-sheet-backdrop tt-sheet-backdrop-portal"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                onClick={() => setWhyOpen(false)}
+                data-testid="why-backdrop"
+              />
+              <motion.div
+                className="tt-sheet tt-why-sheet tt-sheet-portal"
+                data-testid="why-sheet"
+                initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                drag="y"
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={0.3}
+                onDragEnd={(_, info) => {
+                  if (info.offset.y > 90 || info.velocity.y > 400) setWhyOpen(false);
+                }}
+              >
+                <div className="tt-sheet-drag-handle" aria-hidden />
+                <div className="tt-why-sheet-inner">
+                  <PlayerNotes />
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
 
       <RewardSheet reward={openReward} onClose={() => setOpenReward(null)} />
     </div>

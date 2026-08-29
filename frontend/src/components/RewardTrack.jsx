@@ -1,24 +1,40 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEconomy } from "@/context/EconomyContext";
-import { RARITY_ORDER, RARITY_LABEL, RARITY_ACCENT_STORE } from "@/data/catalogue";
-import { Lock, Check } from "lucide-react";
+import { RARITY_ORDER, RARITY_LABEL, RARITY_LABEL_SHORT, RARITY_ACCENT_STORE, MILESTONE_POS } from "@/data/catalogue";
+import { Lock, Check, X as XIcon, Crosshair } from "lucide-react";
 
-// The reward track: horizontal progression rail from Common → Legendary.
-// Milestones are positioned proportionally to their coin price. The balance
-// marker slides along the same axis. Crossings punctuate with a snap-unlock flash.
+// Compressed non-linear position: gaps between rarities shrink toward Legendary.
+// Rarity index → fixed % on track. Balance interpolates between nearest milestones.
+function balancePosition(balance, prices) {
+  const points = RARITY_ORDER.map((r, i) => ({
+    price: prices[r], pos: MILESTONE_POS[i],
+  }));
+  points.unshift({ price: 0, pos: 0 });
+  if (balance >= points[points.length - 1].price) return points[points.length - 1].pos;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i], b = points[i + 1];
+    if (balance >= a.price && balance < b.price) {
+      const t = (balance - a.price) / (b.price - a.price);
+      return a.pos + t * (b.pos - a.pos);
+    }
+  }
+  return 0;
+}
+
 export function RewardTrack() {
   const { state, dispatch, levelsToCoins } = useEconomy();
   const prevBalance = useRef(state.balance);
   const [flashRarity, setFlashRarity] = useState(null);
 
   const prices = state.rarityPrices;
-  const maxPrice = Math.max(...RARITY_ORDER.map((r) => prices[r]));
+  const goalReward = state.playerGoal
+    ? state.rewards.find((r) => r.id === state.playerGoal)
+    : null;
+  const goalCost = goalReward ? prices[goalReward.rarity] : 0;
+  const goalPos = goalReward ? balancePosition(goalCost, prices) : 0;
+  const markerPos = balancePosition(state.balance, prices);
 
-  const positionFor = (v) => Math.min(100, (v / maxPrice) * 100);
-  const markerPos = positionFor(state.balance);
-
-  // Detect crossings on balance change and fire the unlock flash.
   useEffect(() => {
     for (const r of RARITY_ORDER) {
       const p = prices[r];
@@ -31,20 +47,14 @@ export function RewardTrack() {
     prevBalance.current = state.balance;
   }, [state.balance, prices]);
 
-  const setFilter = (rarity) => {
-    dispatch({
-      type: "SET_RARITY_FILTER",
-      rarity: state.rarityFilter === rarity ? null : rarity,
-    });
-  };
+  const setFilter = (r) =>
+    dispatch({ type: "SET_RARITY_FILTER", rarity: state.rarityFilter === r ? null : r });
+  const clearGoal = (e) => { e.stopPropagation(); dispatch({ type: "SET_GOAL", rewardId: state.playerGoal }); };
 
   return (
     <div className="tt-track" data-testid="reward-track">
       <div className="tt-track-head">
         <div className="tt-track-title">Reward track</div>
-        <div className="tt-track-sub">
-          Every level served slides you further along.
-        </div>
       </div>
 
       <div className="tt-track-rail-wrap">
@@ -55,7 +65,28 @@ export function RewardTrack() {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         />
 
-        {/* marker */}
+        {goalReward && (
+          <motion.div
+            className="tt-track-goal"
+            data-testid="track-goal"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0, left: `${goalPos}%` }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="tt-track-goal-flag">
+              <Crosshair size={10} strokeWidth={2.6} />
+              <span className="tt-track-goal-name">
+                {goalReward.brand} · {goalReward.name}
+              </span>
+              <button className="tt-track-goal-clear" onClick={clearGoal}
+                data-testid="track-goal-clear" aria-label="Clear goal">
+                <XIcon size={9} strokeWidth={2.5} />
+              </button>
+            </div>
+            <div className="tt-track-goal-stem" />
+          </motion.div>
+        )}
+
         <motion.div
           className="tt-track-marker"
           animate={{ left: `${markerPos}%` }}
@@ -69,10 +100,9 @@ export function RewardTrack() {
           <div className="tt-track-marker-stem" />
         </motion.div>
 
-        {/* milestones */}
-        {RARITY_ORDER.map((r) => {
+        {RARITY_ORDER.map((r, i) => {
           const price = prices[r];
-          const pos = positionFor(price);
+          const pos = MILESTONE_POS[i];
           const unlocked = state.balance >= price;
           const active = state.rarityFilter === r;
           const levels = levelsToCoins(price);
@@ -81,67 +111,48 @@ export function RewardTrack() {
               key={r}
               type="button"
               className={`tt-track-milestone ${unlocked ? "tt-track-milestone-unlocked" : "tt-track-milestone-locked"} ${active ? "tt-track-milestone-active" : ""}`}
-              style={{
-                left: `${pos}%`,
-                "--rarity-accent": RARITY_ACCENT_STORE[r],
-              }}
+              style={{ left: `${pos}%`, "--rarity-accent": RARITY_ACCENT_STORE[r] }}
               onClick={() => setFilter(r)}
               data-testid={`milestone-${r}`}
               data-unlocked={unlocked}
             >
-              <div className="tt-milestone-label">{RARITY_LABEL[r]}</div>
               <div className="tt-milestone-node">
                 <AnimatePresence>
                   {flashRarity === r && (
-                    <motion.div
-                      className="tt-milestone-flash"
+                    <motion.div className="tt-milestone-flash"
                       initial={{ scale: 0.5, opacity: 0.8 }}
                       animate={{ scale: 3.2, opacity: 0 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.85, ease: "easeOut" }}
-                    />
+                      transition={{ duration: 0.85, ease: "easeOut" }} />
                   )}
                 </AnimatePresence>
-                {unlocked ? (
-                  <Check size={11} strokeWidth={3} />
-                ) : (
-                  <Lock size={9} strokeWidth={2.5} />
-                )}
+                {unlocked ? <Check size={11} strokeWidth={3} /> : <Lock size={9} strokeWidth={2.5} />}
+              </div>
+              <div className="tt-milestone-label">
+                <span className="tt-milestone-label-full">{RARITY_LABEL[r]}</span>
+                <span className="tt-milestone-label-short">{RARITY_LABEL_SHORT[r]}</span>
               </div>
               <div className="tt-milestone-meta">
-                {unlocked ? (
-                  <span className="tt-milestone-price">
-                    {price.toLocaleString("en-IN")}
-                  </span>
-                ) : (
-                  <span className="tt-milestone-locked-text">
-                    <b>{levels}</b> level{levels === 1 ? "" : "s"}
-                  </span>
-                )}
+                {unlocked
+                  ? <span className="tt-milestone-price">{price.toLocaleString("en-IN")}</span>
+                  : <span className="tt-milestone-locked-text"><b>{levels}</b> lvl</span>}
               </div>
             </button>
           );
         })}
       </div>
 
+      <div className="tt-track-tagline" data-testid="track-tagline">
+        You're closer than you think.
+      </div>
+
       {state.rarityFilter && (
         <div className="tt-track-filter-row">
-          <span
-            className="tt-track-filter-chip"
-            data-testid="track-filter-chip"
-            style={{
-              "--rarity-accent": RARITY_ACCENT_STORE[state.rarityFilter],
-            }}
-          >
+          <span className="tt-track-filter-chip" data-testid="track-filter-chip"
+            style={{ "--rarity-accent": RARITY_ACCENT_STORE[state.rarityFilter] }}>
             Showing {RARITY_LABEL[state.rarityFilter]} only
-            <button
-              onClick={() => dispatch({ type: "SET_RARITY_FILTER", rarity: null })}
-              className="tt-track-filter-clear"
-              data-testid="track-filter-clear"
-              aria-label="Clear filter"
-            >
-              ✕
-            </button>
+            <button onClick={() => dispatch({ type: "SET_RARITY_FILTER", rarity: null })}
+              className="tt-track-filter-clear" data-testid="track-filter-clear" aria-label="Clear filter">✕</button>
           </span>
         </div>
       )}

@@ -1,0 +1,72 @@
+{
+  "summary": "Frontend-only Playwright E2E testing of the Tiffin Tycoon / Neo-Tiffin rewards prototype (desktop 1920x1080 + mobile 390x844). Verified both reported bugs as FIXED (rarity slider clamp, reward-track marker collision) and exercised full store load, multi-step checkout (physical + digital), cashback math, discovery opt-in flow with welcome bonus, player goals, studio->player coupling, replay-first-run, rarity filter, sheet dismissal (X / backdrop / drag) and mobile layout. Two real defects found: (1) mobile sticky goal bar + WHY FAB are not pinned to the viewport, (2) game-skin selector has no visual effect on the phone palette.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "GoalBar / WHY FAB (mobile 390x844)",
+        "issue": "Both are CSS `position: fixed` (bottom 8px / 76px) yet render at document y≈2946 and y≈2902 in a 844px-tall viewport, i.e. ~2100px below the fold. On load neither is visible; they only come into view after scrolling to the very bottom of the store (verified: after mouse.wheel(0,4000) goalbar top becomes 778). No transform/filter/backdrop-filter/clip-path/contain/container-type ancestor found; overriding html/body/tt-root overflow did NOT change it, so the fixed box is resolving against a 3012px-tall block, not the viewport. Requirement 'sticky bottom goal bar' + 'WHY FAB' is therefore not met on mobile.",
+        "selector": "[data-testid=\"goal-bar\"], [data-testid=\"why-fab\"]",
+        "priority": "HIGH"
+      },
+      {
+        "component": "StudioConsole skin selector / PhoneFrame",
+        "issue": "Switching neotiffin / sugarrush / carromclub only flips `data-skin` on .tt-phone-outer/.tt-phone-bezel and the caption text. grep confirms NO CSS rule anywhere targets [data-skin=...] — there are no per-skin token overrides (only .tt-skin-swatch-* button swatches exist). The phone palette is visually identical across all three skins (computed color stayed rgb(232,244,255) and screenshots are identical). Requirement 'visibly change the phone's palette' fails.",
+        "selector": "[data-testid=\"skin-sugarrush\"], [data-skin]",
+        "priority": "HIGH"
+      },
+      {
+        "component": "RewardSheet voucher copy",
+        "issue": "Clicking 'Copy' on the voucher gives no feedback when navigator.clipboard.writeText rejects (headless/insecure/permission-denied): the catch block is empty so the button text stays 'Copy'. Verified — text unchanged after click. Add a fallback (execCommand or 'Copy failed' state).",
+        "selector": "[data-testid=\"voucher-copy-btn\"]",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Reward track (desktop + mobile)",
+        "issues": [
+          "MILESTONE_POS [10,45,75,92] leaves only 3.9px horizontal gap between the 'Epic' and 'Legendary' labels on desktop (common->rare 62px, rare->epic 56px). They read as one word 'EPIC LEGENDARY' and will collide as soon as labels get longer or the font renders wider. Marker pill itself never overlaps labels (verified at 250/300/350/400 and on mobile) — the bug fix holds, but label-vs-label crowding remains."
+        ]
+      },
+      {
+        "screen": "Studio console rarity sliders",
+        "issues": [
+          "Clamping works, but because each slider's min/max are re-scoped to the neighbours, a thumb parked at its clamp boundary renders as a full or empty track (e.g. Common 210 with rare=250 shows a 100%-filled rail), which reads like the slider is broken/maxed out. Consider keeping a fixed 40-1600 scale and only limiting the draggable range, plus a small 'clamped by Rare' hint."
+        ]
+      },
+      {
+        "screen": "Reward card / catalogue",
+        "issues": [
+          "Card title clips as 'Bamboo kitchen towels · 6-...' inside the phone width at desktop; two-line clamp would read better.",
+          "Redeemed items stay in the shelves and can be bought again (prototype-acceptable, flagging only)."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix mobile sticky goal bar + WHY FAB: they are not viewport-pinned at 390x844 (render ~2100px below the fold). Simplest robust fix is to render GoalBar and the WHY FAB through a React portal into document.body (outside .tt-phone-screen/.tt-store) for the mobile breakpoint.",
+    "Implement actual per-skin design tokens: add [data-skin=\"sugarrush\"] / [data-skin=\"carromclub\"] CSS variable blocks in index.css (palette + type only) — currently the skin selector changes nothing visible on the phone.",
+    "Increase separation between Epic and Legendary milestone labels (3.9px gap) — adjust MILESTONE_POS or center/translate labels with max-width.",
+    "Add a clipboard fallback / failure state for the voucher Copy button."
+  ],
+  "critical_code_review_comments": [
+    "EconomyContext SET_RARITY_PRICE clamp (MIN_GAP 40) and StudioConsole.sliderBoundsFor duplicate the same clamp logic — extract a shared helper so the UI bounds and reducer can never drift.",
+    "RewardSheet.doPay returns early when !affordable but the pay CTA is not disabled at the checkout step; today it is unreachable (detail CTA gates it) but a silent no-op button is a latent trap.",
+    "Store.jsx ExpiryRibbon derives 'expiring coins' as 40% of balance — fine for a prototype, but it is presented as a hard fact to the player; consider labelling it as illustrative.",
+    "index.css is 2085 lines; split into tokens/player/studio/mobile partials."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (no backend)", "frontend": "~88% (17/19 verified flows pass; 2 feature gaps)"},
+  "seed_data_creation": "None — all state is in-memory and resets on reload.",
+  "should_call_test_agent_after_fix": true,
+  "should_main_agent_self_test": false,
+  "test_credentials": "Not required — no auth in this prototype (/app/memory/test_credentials.md not needed).",
+  "context_for_next_testing_agent": "Verified PASSING and no need to re-test unless touched: (1) Rarity slider clamp — forced Home/End + 60 ArrowLeft and a 600px mouse drag on every rarity thumb; values always kept a >=40 gap (epic floored at rare+40=290, common capped at rare-40=210, legendary floored at epic+40); guardrail-ladder-integrity stays data-status=green / 'OK'. (2) Track marker pill never overlaps milestone labels at balances 250/300/350/400 and on mobile. (3) Full store on load: phase=done, 4 milestones, shelves free=7 / top=0 / keep=3, balance pill 250, expiry ribbon '100 expire in 30 days'. (4) Checkout: detail -> 'Continue to checkout' -> checkout (line items, address block only for mall/physical, UPI radio default-checked, payment block only when cash due) -> processing spinner -> confirmed (ETA for physical 'Delivered by Tue, 1 Sept'; voucher code e.g. SW-UQ9J-YQX2 for digital) + next-goal callout. (5) Cashback verified numerically: Swiggy coupon 500 coins + Rs249 cash, balance 650 -> 200 (=650-500+round(249/100*20)=+50). (6) Discovery flow: watch-firstrun -> gate (bal 200, LVL 4) -> Serve -> primed + discovery card -> 'Show me' -> revealed hero -> 'Claim - on us' -> checkout -> confirmed -> phase done, balance 250 -> 350 (+100 welcome bonus), full store returns. (7) Goals: crosshair on locked card shows track-goal pill and gamestrip-goal '... - 1 lvl away'. (8) Studio->player live: expiry Home=7 days -> ribbon data-urgent=true; coins/level=200 -> emitted metric 29,98,800 -> 1,19,95,200 and Serve grants +200; conversion 0.50 -> 3,99,84,000. (9) Replay first-run resets to phase=gate, balance 200, LVL 4. (10) Rarity filter via milestone click (10 cards -> 2 epic) and clear. (11) Sheet dismissal via X, backdrop click and drag-down all work (use wait_for_selector(state='detached') — exit animation ~400ms, naive count checks give false negatives). Note: there are no min-redemption / cashback / sink sliders in the console UI (only conversion, coins-per-level, expiry + 4 rarity sliders), so the minRedemption floor could not be exercised from the UI. No console errors observed.",
+  "rca_of_the_issue": "Mobile goal bar / FAB: elements compute to position:fixed with bottom:8px yet getBoundingClientRect().top = 2946 in an 844px viewport, matching the full height of .tt-phone-screen (2944.5px) — i.e. the fixed box is resolving against the tall phone-screen/root block rather than the viewport. Walked the entire ancestor chain for transform, filter, backdrop-filter, perspective, will-change, contain, container-type, content-visibility, clip-path, mask, isolation and zoom: all neutral; forcing html/body/.tt-root overflow:visible did not change the offset. Recommended mitigation is structural rather than CSS-tweak: portal GoalBar and the WHY FAB into document.body so they are siblings of #root at the mobile breakpoint. Skin selector: no [data-skin] CSS selectors exist in the codebase, so SET_GAME_SKIN is a no-op visually."
+}

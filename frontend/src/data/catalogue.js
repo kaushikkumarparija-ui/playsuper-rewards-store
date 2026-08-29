@@ -1,78 +1,70 @@
-// Rewards catalogue. Coin price is derived from rarityPrices in the economy model,
-// so nothing here needs to change when the studio moves a rarity slider.
+// Rewards catalogue.
+// Common/Rare (cashPrice 0) — real Indian sustainable/D2C brands.
+// Emerging brands fund these fully with coins because what they want is a TRIAL, not a sale.
 export const CATALOGUE = [
-  // ---------- COMMON — emerging brands, free with coins ----------
+  // ---------- COMMON — emerging brands (free with coins, trial funding) ----------
   {
-    id: "chai-point-starter",
-    brand: "Chai Point",
-    name: "Free tapri chai",
-    category: "Food",
+    id: "beco-towels",
+    brand: "Beco",
+    name: "Bamboo kitchen towels · 6-roll",
+    category: "Home",
     rarity: "common",
     cashPrice: 0,
-    originalPrice: 49,
-    type: "coupon",
-    funder: "emerging",
-    blurb: "One masala chai on the house. Any Chai Point outlet.",
-    color: "#c9531f",
-  },
-  {
-    id: "slay-cold-brew",
-    brand: "Slay Coffee",
-    name: "Cold Brew 200ml",
-    category: "Food",
-    rarity: "common",
-    cashPrice: 0,
-    originalPrice: 149,
+    originalPrice: 199,
     type: "mall",
     funder: "emerging",
-    blurb: "Slow-steeped 18hrs. Delivered chilled.",
-    color: "#5a3d2b",
+    blurb: "Reusable, plastic-free. Replaces 60 paper rolls.",
+    whyThisBrand: "Plastic-free household — needs trial, not discount.",
+    color: "#6b8e4e",
   },
   {
-    id: "kulhad-kombucha",
-    brand: "Kulhad",
-    name: "Ginger Kombucha 200ml",
+    id: "slurrp-farm-pancake",
+    brand: "Slurrp Farm",
+    name: "Millet pancake mix",
     category: "Food",
     rarity: "common",
     cashPrice: 0,
-    originalPrice: 120,
+    originalPrice: 179,
     type: "mall",
     funder: "emerging",
-    blurb: "Live-cultured. Made in Rishikesh.",
-    color: "#7a9455",
+    blurb: "Ragi + jowar. Preservative-free. Ready in 5 min.",
+    whyThisBrand: "Healthier kids' food — parents try, then repeat.",
+    color: "#e2955a",
   },
   {
-    id: "farmizen-tomatoes",
-    brand: "Farmizen",
-    name: "1kg heirloom tomatoes",
-    category: "Grocery",
+    id: "bare-necessities-bar",
+    brand: "Bare Necessities",
+    name: "Zero-waste bath bar",
+    category: "Beauty",
     rarity: "common",
     cashPrice: 0,
-    originalPrice: 99,
-    type: "coupon",
+    originalPrice: 249,
+    type: "mall",
     funder: "emerging",
-    blurb: "Pesticide-free. From a rented plot near Bengaluru.",
-    color: "#b93d2a",
+    blurb: "Plastic-neutral, handmade. Cardboard box only.",
+    whyThisBrand: "Plastic-neutral personal care — first bar is the barrier.",
+    color: "#a37956",
+  },
+  {
+    id: "ecoware-plates",
+    brand: "Ecoware",
+    name: "Compostable tableware · 25pc",
+    category: "Home",
+    rarity: "common",
+    cashPrice: 0,
+    originalPrice: 220,
+    type: "mall",
+    funder: "emerging",
+    blurb: "Sugarcane bagasse. Composts in 90 days.",
+    whyThisBrand: "Compostable, replaces single-use plastic.",
+    color: "#7a6b3a",
   },
 
-  // ---------- RARE — emerging brands, free with coins ----------
-  {
-    id: "blue-tokai-250g",
-    brand: "Blue Tokai",
-    name: "Single-origin 250g",
-    category: "Food",
-    rarity: "rare",
-    cashPrice: 0,
-    originalPrice: 450,
-    type: "mall",
-    funder: "emerging",
-    blurb: "Attikan Estate, medium roast, whole bean.",
-    color: "#1e3a5f",
-  },
+  // ---------- RARE — emerging brands ----------
   {
     id: "wholetruth-bars-6",
     brand: "The Whole Truth",
-    name: "Protein bars, 6-pack",
+    name: "Protein bars · 6-pack",
     category: "Food",
     rarity: "rare",
     cashPrice: 0,
@@ -80,23 +72,39 @@ export const CATALOGUE = [
     type: "mall",
     funder: "emerging",
     blurb: "No added sugar. No preservatives. Actually clean.",
+    whyThisBrand: "Clean-label food — no added sugar.",
     color: "#e8b03a",
   },
   {
-    id: "nutty-yogi-hamper",
-    brand: "Nutty Yogi",
-    name: "₹300 pantry voucher",
-    category: "Grocery",
+    id: "plum-facewash",
+    brand: "Plum Goodness",
+    name: "Vegan green tea face wash",
+    category: "Beauty",
     rarity: "rare",
     cashPrice: 0,
-    originalPrice: 300,
-    type: "giftcard",
+    originalPrice: 345,
+    type: "mall",
     funder: "emerging",
-    blurb: "Redeemable across millets, pickles, cold-pressed oils.",
-    color: "#7c5c3a",
+    blurb: "Antioxidant-rich. 100% vegan. Recyclable pack.",
+    whyThisBrand: "Clean beauty — first-use is the whole battle.",
+    color: "#4a7c59",
+  },
+  {
+    id: "superbottoms-diaper",
+    brand: "SuperBottoms",
+    name: "Reusable cloth diaper",
+    category: "Baby",
+    rarity: "rare",
+    cashPrice: 0,
+    originalPrice: 649,
+    type: "mall",
+    funder: "emerging",
+    blurb: "Adjustable, 3-12kg. Replaces 300+ disposables.",
+    whyThisBrand: "Reusable, replaces disposables — sample changes minds.",
+    color: "#9a4a6c",
   },
 
-  // ---------- EPIC — known brands, coin toll + cash top-up ----------
+  // ---------- EPIC — known brands with coin toll + cash top-up ----------
   {
     id: "swiggy-200-off",
     brand: "Swiggy",
@@ -150,7 +158,7 @@ export const CATALOGUE = [
     color: "#ff9900",
   },
 
-  // ---------- LEGENDARY — flagship rewards ----------
+  // ---------- LEGENDARY ----------
   {
     id: "starbucks-500",
     brand: "Starbucks",
@@ -193,26 +201,30 @@ export const CATALOGUE = [
 ];
 
 export const RARITY_ORDER = ["common", "rare", "epic", "legendary"];
+export const RARITY_LABEL = { common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary" };
+export const RARITY_LABEL_SHORT = { common: "Comn", rare: "Rare", epic: "Epic", legendary: "Legnd" };
 
-export const RARITY_LABEL = {
-  common: "Common",
-  rare: "Rare",
-  epic: "Epic",
-  legendary: "Legendary",
-};
+// Non-linear positioning — gaps compress toward Legendary so proximity is exaggerated.
+// Values are % positions on the track for each rarity index.
+export const MILESTONE_POS = [10, 45, 75, 92];
 
-// Warm rarity accents for the store surface (masala-lit kitchen)
 export const RARITY_ACCENT_STORE = {
-  common: "#c8b39a",     // warm oat
-  rare: "#7ec4b0",       // soft mint (from a kitchen enamel)
-  epic: "#e08a3a",       // deep saffron
-  legendary: "#f6c453",  // gold ghee
+  common: "#00E5FF",
+  rare: "#F7E017",
+  epic: "#FF2E88",
+  legendary: "#FFB627",
 };
-
-// Cool rarity accents for the studio console
 export const RARITY_ACCENT_CONSOLE = {
   common: "#7b8ba8",
   rare: "#4dd0c1",
   epic: "#c19bff",
   legendary: "#f0c674",
 };
+
+// Status tiers — cumulative levels served → earn multiplier.
+export const STATUS_TIERS = [
+  { id: "bronze", label: "Bronze", threshold: 0, multiplier: 1.0 },
+  { id: "silver", label: "Silver", threshold: 25, multiplier: 1.25 },
+  { id: "gold", label: "Gold", threshold: 60, multiplier: 1.5 },
+  { id: "platinum", label: "Platinum", threshold: 120, multiplier: 2.0 },
+];

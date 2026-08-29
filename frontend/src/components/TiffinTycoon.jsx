@@ -51,7 +51,11 @@ export default function TiffinTycoon() {
             <PhoneFrame />
           </div>
           <div className="tt-right">
-            {mode === "player" ? <PlayerNotes /> : <StudioConsole />}
+            {mode === "player" ? (
+              <PlayerNotes onOpenStudio={() => setMode("studio")} />
+            ) : (
+              <StudioConsole />
+            )}
           </div>
         </main>
       </div>

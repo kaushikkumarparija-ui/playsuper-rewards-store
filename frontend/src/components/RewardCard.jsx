@@ -2,16 +2,22 @@ import { motion } from "framer-motion";
 import { CountingNumber } from "./CountingNumber";
 import { useEconomy } from "@/context/EconomyContext";
 import { RARITY_ACCENT_STORE, RARITY_LABEL } from "@/data/catalogue";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Crosshair } from "lucide-react";
 
 export function RewardCard({ reward, shelf, onOpen }) {
-  const { coinPriceFor, levelsToUnlock, state } = useEconomy();
+  const { coinPriceFor, levelsToUnlock, state, dispatch } = useEconomy();
   const coinCost = coinPriceFor(reward);
   const accent = RARITY_ACCENT_STORE[reward.rarity];
   const savings = Math.max(0, reward.originalPrice - reward.cashPrice);
   const locked = shelf === "keep";
   const levels = levelsToUnlock(reward);
   const progress = Math.min(100, Math.round((state.balance / coinCost) * 100));
+  const isGoal = state.playerGoal === reward.id;
+
+  const toggleGoal = (e) => {
+    e.stopPropagation();
+    dispatch({ type: "SET_GOAL", rewardId: reward.id });
+  };
 
   return (
     <motion.button
@@ -22,9 +28,7 @@ export function RewardCard({ reward, shelf, onOpen }) {
       className={`tt-card ${locked ? "tt-card-locked" : ""}`}
       data-testid={`reward-card-${reward.id}`}
       data-shelf={shelf}
-      transition={{
-        layout: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-      }}
+      transition={{ layout: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
       whileHover={{ y: -2 }}
       style={{ "--rarity-accent": accent }}
     >
@@ -37,6 +41,19 @@ export function RewardCard({ reward, shelf, onOpen }) {
           </span>
         )}
         <span className="tt-card-rarity">{RARITY_LABEL[reward.rarity]}</span>
+
+        {locked && (
+          <button
+            type="button"
+            onClick={toggleGoal}
+            className={`tt-card-goalbtn ${isGoal ? "tt-card-goalbtn-active" : ""}`}
+            data-testid={`goal-btn-${reward.id}`}
+            aria-label={isGoal ? "Remove as goal" : "Set as goal"}
+            title={isGoal ? "Active goal" : "Set as goal"}
+          >
+            <Crosshair size={12} strokeWidth={isGoal ? 2.6 : 2} />
+          </button>
+        )}
       </div>
 
       <div className="tt-card-body">

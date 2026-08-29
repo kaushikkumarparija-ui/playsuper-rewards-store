@@ -1,17 +1,49 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEconomy, DISCOVERY_HERO_ID } from "@/context/EconomyContext";
 import { RARITY_LABEL, RARITY_ORDER, RARITY_ACCENT_STORE } from "@/data/catalogue";
-import { X, Check } from "lucide-react";
+import {
+  X, Check, ChevronRight, MapPin, Smartphone, CreditCard,
+  Copy, Truck, Loader2, ShieldCheck,
+} from "lucide-react";
+
+// Mock voucher code generator for digital rewards.
+function makeVoucherCode(brandSlug) {
+  const rand = () =>
+    Math.random().toString(36).slice(2, 6).toUpperCase().replace(/[^A-Z0-9]/g, "X");
+  return `${brandSlug.slice(0, 2).toUpperCase()}-${rand()}-${rand()}`;
+}
+
+function deliveryEta() {
+  const d = new Date();
+  d.setDate(d.getDate() + 3);
+  return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+}
 
 export function RewardSheet({ reward, onClose }) {
-  const { state, dispatch, coinPriceFor, isAffordable } = useEconomy();
-  const [redeemed, setRedeemed] = useState(false);
+  const { state, dispatch, coinPriceFor, isAffordable, levelsToCoins } = useEconomy();
+
+  // step: detail → checkout → processing → confirmed
+  const [step, setStep] = useState("detail");
+  const [voucherCode, setVoucherCode] = useState(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    // reset when sheet opens for a new reward
+    if (reward) {
+      setStep("detail");
+      setVoucherCode(null);
+      setCopied(false);
+    }
+  }, [reward?.id]);
 
   const coinCost = reward ? coinPriceFor(reward) : 0;
   const affordable = reward ? isAffordable(reward) : false;
+  const isPhysical = reward?.type === "mall";
   const isOnTheHouse =
     reward && state.discoveryPhase === "revealed" && reward.id === DISCOVERY_HERO_ID;
+  const cashDue = isOnTheHouse ? 0 : reward?.cashPrice ?? 0;
+  const savings = reward ? Math.max(0, reward.originalPrice - reward.cashPrice) : 0;
 
   const nextGoal = useMemo(() => {
     if (!reward) return null;
@@ -19,21 +51,38 @@ export function RewardSheet({ reward, onClose }) {
     const next = RARITY_ORDER[idx + 1];
     if (!next) return null;
     const price = state.rarityPrices[next];
-    const balanceAfter = state.balance - coinCost;
+    // Balance after this transaction.
+    const balanceAfter = state.balance - (isOnTheHouse ? 0 : coinCost);
     const gap = price - balanceAfter;
     const levels = Math.max(1, Math.ceil(gap / state.coinsPerLevel));
     return { rarity: next, levels };
-  }, [reward, state.rarityPrices, state.balance, coinCost, state.coinsPerLevel]);
+  }, [reward, state.rarityPrices, state.balance, coinCost, state.coinsPerLevel, isOnTheHouse]);
 
-  const doRedeem = () => {
-    if (!reward || !affordable) return;
-    dispatch({ type: "REDEEM", rewardId: reward.id });
-    setRedeemed(true);
+  const goToCheckout = () => setStep("checkout");
+
+  const doPay = () => {
+    if (!affordable) return;
+    setStep("processing");
+    // Fast — this is an in-game checkout, speed IS the point.
+    setTimeout(() => {
+      dispatch({ type: "REDEEM", rewardId: reward.id });
+      if (!isPhysical) setVoucherCode(makeVoucherCode(reward.brand));
+      setStep("confirmed");
+    }, 900);
   };
 
   const close = () => {
-    setRedeemed(false);
+    setStep("detail");
     onClose();
+  };
+
+  const copyVoucher = async () => {
+    if (!voucherCode) return;
+    try {
+      await navigator.clipboard.writeText(voucherCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch {}
   };
 
   return (
@@ -51,11 +100,19 @@ export function RewardSheet({ reward, onClose }) {
           <motion.div
             className="tt-sheet"
             data-testid="reward-sheet"
+            data-step={step}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={0.25}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 100 || info.velocity.y > 400) close();
+            }}
           >
+            <div className="tt-sheet-drag-handle" aria-hidden />
             <button
               onClick={close}
               className="tt-sheet-close"
@@ -65,12 +122,10 @@ export function RewardSheet({ reward, onClose }) {
               <X size={16} />
             </button>
 
-            {!redeemed ? (
+            {/* --------------------------------- STEP: DETAIL --------------------------------- */}
+            {step === "detail" && (
               <>
-                <div
-                  className="tt-sheet-hero"
-                  style={{ background: reward.color }}
-                >
+                <div className="tt-sheet-hero" style={{ background: reward.color }}>
                   <div className="tt-sheet-brand">{reward.brand}</div>
                   <div
                     className="tt-sheet-rarity-pill"
@@ -88,58 +143,206 @@ export function RewardSheet({ reward, onClose }) {
                       <div className="tt-sheet-costlabel">Coins</div>
                       <div className="tt-sheet-costvalue">
                         {isOnTheHouse ? (
-                          <span style={{ color: "var(--s-mint)" }}>On us</span>
+                          <span className="tt-sheet-on-us">On us</span>
                         ) : (
-                          `${coinCost.toLocaleString("en-IN")} 🪙`
+                          <>
+                            {coinCost.toLocaleString("en-IN")}{" "}
+                            <span className="tt-sheet-coinicon">🪙</span>
+                          </>
                         )}
                       </div>
                     </div>
                     <div className="tt-sheet-costcell">
                       <div className="tt-sheet-costlabel">Cash due</div>
                       <div className="tt-sheet-costvalue">
-                        {reward.cashPrice > 0
-                          ? `₹${reward.cashPrice.toLocaleString("en-IN")}`
-                          : "Free"}
+                        {cashDue > 0 ? `₹${cashDue.toLocaleString("en-IN")}` : "Free"}
                       </div>
                     </div>
                   </div>
 
                   <button
-                    className={`tt-sheet-redeem ${affordable ? "" : "tt-sheet-redeem-disabled"}`}
-                    onClick={doRedeem}
+                    className={`tt-sheet-cta ${affordable ? "" : "tt-sheet-cta-disabled"}`}
+                    onClick={goToCheckout}
                     disabled={!affordable}
-                    data-testid="sheet-redeem-btn"
+                    data-testid="sheet-checkout-btn"
                   >
                     {isOnTheHouse
                       ? "Claim — on us"
                       : affordable
-                      ? reward.cashPrice > 0
-                        ? `Pay ₹${reward.cashPrice.toLocaleString("en-IN")} + ${coinCost} coins`
-                        : `Redeem for ${coinCost} coins`
+                      ? cashDue > 0
+                        ? `Continue to checkout · ₹${cashDue.toLocaleString("en-IN")}`
+                        : "Continue to checkout"
                       : `Need ${(coinCost - state.balance).toLocaleString("en-IN")} more coins`}
+                    <ChevronRight size={16} />
                   </button>
+                  <div className="tt-sheet-fine">
+                    <ShieldCheck size={11} />
+                    In-game checkout · about 3 taps from here to done.
+                  </div>
                 </div>
               </>
-            ) : (
-              <div
-                className="tt-sheet-confirm"
-                data-testid="sheet-confirm"
-              >
+            )}
+
+            {/* --------------------------------- STEP: CHECKOUT --------------------------------- */}
+            {step === "checkout" && (
+              <div className="tt-sheet-checkout" data-testid="sheet-checkout">
+                <div className="tt-sheet-checkout-head">
+                  <div className="tt-sheet-checkout-eyebrow">Checkout · {reward.brand}</div>
+                  <div className="tt-sheet-checkout-title">{reward.name}</div>
+                </div>
+
+                {/* Line items */}
+                <div className="tt-sheet-lines">
+                  <div className="tt-sheet-line">
+                    <span className="tt-sheet-line-label">Reward value</span>
+                    <span className="tt-sheet-line-value">
+                      ₹{reward.originalPrice.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <div className="tt-sheet-line">
+                    <span className="tt-sheet-line-label">Coins applied</span>
+                    <span className="tt-sheet-line-value tt-sheet-line-coin">
+                      {isOnTheHouse ? "On us" : `− ${coinCost.toLocaleString("en-IN")} 🪙`}
+                    </span>
+                  </div>
+                  {savings > 0 && (
+                    <div className="tt-sheet-line">
+                      <span className="tt-sheet-line-label">You save</span>
+                      <span className="tt-sheet-line-value tt-sheet-savings">
+                        ₹{savings.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  )}
+                  <div className="tt-sheet-line tt-sheet-line-total">
+                    <span className="tt-sheet-line-label">Cash due</span>
+                    <span className="tt-sheet-line-value">
+                      {cashDue > 0 ? `₹${cashDue.toLocaleString("en-IN")}` : "Free"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Address — only for physical items */}
+                {isPhysical && (
+                  <div className="tt-sheet-block" data-testid="sheet-address-block">
+                    <div className="tt-sheet-block-head">
+                      <MapPin size={12} />
+                      Deliver to
+                      <button className="tt-sheet-block-edit">Change</button>
+                    </div>
+                    <div className="tt-sheet-block-body">
+                      <div className="tt-sheet-address-name">
+                        {state.savedAddress.name}
+                      </div>
+                      <div className="tt-sheet-address-line">
+                        {state.savedAddress.line1}
+                      </div>
+                      <div className="tt-sheet-address-line">
+                        {state.savedAddress.line2}
+                      </div>
+                      <div className="tt-sheet-address-line tt-sheet-address-phone">
+                        {state.savedAddress.phone}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Payment method — only when cash is due */}
+                {cashDue > 0 && (
+                  <div className="tt-sheet-block" data-testid="sheet-payment-block">
+                    <div className="tt-sheet-block-head">
+                      <Smartphone size={12} />
+                      Payment method
+                    </div>
+                    <div className="tt-sheet-methods">
+                      <label className="tt-sheet-method tt-sheet-method-active">
+                        <input type="radio" name="pm" defaultChecked readOnly />
+                        <span className="tt-sheet-method-title">UPI</span>
+                        <span className="tt-sheet-method-sub">{state.savedUpi}</span>
+                      </label>
+                      <label className="tt-sheet-method">
+                        <input type="radio" name="pm" readOnly />
+                        <CreditCard size={13} className="tt-sheet-method-ico" />
+                        <span className="tt-sheet-method-title">Card</span>
+                        <span className="tt-sheet-method-sub">•••• 4429</span>
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  className="tt-sheet-cta tt-sheet-cta-pay"
+                  onClick={doPay}
+                  data-testid="sheet-pay-btn"
+                >
+                  {cashDue > 0
+                    ? `Pay ₹${cashDue.toLocaleString("en-IN")} via UPI`
+                    : "Confirm claim"}
+                </button>
+                <div className="tt-sheet-fine">
+                  <ShieldCheck size={11} />
+                  {isPhysical
+                    ? "Shipping covered by the studio. No hidden fees."
+                    : "Delivered instantly. No account creation, no email."}
+                </div>
+              </div>
+            )}
+
+            {/* --------------------------------- STEP: PROCESSING --------------------------------- */}
+            {step === "processing" && (
+              <div className="tt-sheet-processing" data-testid="sheet-processing">
+                <Loader2 size={26} className="tt-spin" />
+                <div className="tt-sheet-processing-line">
+                  {cashDue > 0 ? "Charging UPI…" : "Issuing your reward…"}
+                </div>
+                <div className="tt-sheet-processing-sub">
+                  Encrypted · Neo-Mumbai node
+                </div>
+              </div>
+            )}
+
+            {/* --------------------------------- STEP: CONFIRMED --------------------------------- */}
+            {step === "confirmed" && (
+              <div className="tt-sheet-confirm" data-testid="sheet-confirm">
                 <div className="tt-sheet-confirm-tick">
                   <Check size={26} strokeWidth={2.4} />
                 </div>
                 <div className="tt-sheet-confirm-title">
-                  Redeemed · {reward.brand}
+                  Confirmed · {reward.brand}
                 </div>
-                <div className="tt-sheet-confirm-blurb">
-                  We'll drop the details in your in-game inbox.
-                </div>
+                <div className="tt-sheet-confirm-blurb">{reward.name}</div>
+
+                {isPhysical ? (
+                  <div className="tt-sheet-eta" data-testid="sheet-eta">
+                    <Truck size={13} />
+                    Delivered by <b>{deliveryEta()}</b>
+                    <div className="tt-sheet-eta-sub">
+                      To {state.savedAddress.line1.split(",")[0]}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="tt-sheet-voucher" data-testid="sheet-voucher">
+                    <div className="tt-sheet-voucher-label">Voucher code</div>
+                    <div className="tt-sheet-voucher-code-row">
+                      <span className="tt-sheet-voucher-code">
+                        {voucherCode || "—"}
+                      </span>
+                      <button
+                        className="tt-sheet-voucher-copy"
+                        onClick={copyVoucher}
+                        data-testid="voucher-copy-btn"
+                      >
+                        <Copy size={12} />
+                        {copied ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                    <div className="tt-sheet-voucher-hint">
+                      Applied to your account · valid 30 days
+                    </div>
+                  </div>
+                )}
 
                 {nextGoal && (
-                  <div
-                    className="tt-sheet-nextgoal"
-                    data-testid="sheet-nextgoal"
-                  >
+                  <div className="tt-sheet-nextgoal" data-testid="sheet-nextgoal">
                     <span className="tt-sheet-nextgoal-levels">
                       {nextGoal.levels}
                     </span>
@@ -154,11 +357,11 @@ export function RewardSheet({ reward, onClose }) {
                 )}
 
                 <button
-                  className="tt-sheet-redeem"
+                  className="tt-sheet-cta"
                   onClick={close}
                   data-testid="sheet-continue-btn"
                 >
-                  Keep playing
+                  Back to game
                 </button>
               </div>
             )}
