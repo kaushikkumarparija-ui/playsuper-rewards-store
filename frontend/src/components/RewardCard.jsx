@@ -19,18 +19,27 @@ export function RewardCard({ reward, shelf, onOpen }) {
     dispatch({ type: "SET_GOAL", rewardId: reward.id });
   };
 
+  const onCardKey = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onOpen(reward);
+    }
+  };
+
   return (
-    <motion.button
-      type="button"
+    <motion.div
+      role="button"
+      tabIndex={0}
       layout
       layoutId={`card-${reward.id}`}
       onClick={() => onOpen(reward)}
+      onKeyDown={onCardKey}
       className={`tt-card ${locked ? "tt-card-locked" : ""}`}
       data-testid={`reward-card-${reward.id}`}
       data-shelf={shelf}
       transition={{ layout: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
       whileHover={{ y: -2 }}
-      style={{ "--rarity-accent": accent }}
+      style={{ "--rarity-accent": accent, cursor: "pointer" }}
     >
       <div className="tt-card-thumb" style={{ background: reward.color }}>
         <span className="tt-card-brand">{reward.brand}</span>
@@ -107,6 +116,6 @@ export function RewardCard({ reward, shelf, onOpen }) {
           </div>
         )}
       </div>
-    </motion.button>
+    </motion.div>
   );
 }

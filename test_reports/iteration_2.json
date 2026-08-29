@@ -1,0 +1,63 @@
+{
+  "summary": "Frontend-only Playwright verification of the three P1 bugs + P2 PlaySuper shell restyle, plus skin-switch and regression (rarity clamp, multi-step checkout). ALL PRIMARY TARGETS PASS: P1a milestone labels render single (desktop 'Common/Rare/Epic/Legendary' with .tt-milestone-label-short display:none; mobile 375x812 'Comn/Rare/Epic/Legnd' with -full display:none), P1b expiry ribbon reads '100 expire in 30 days' with numeric day value, P1c .tt-phone-notch computes display:none in playsuper so no overlap with the game strip (verified via rect intersection). P2 shell verified computationally: topbar #FFFFFF (no bg image), mode switch pill radius 999px with active #7C3AED / white text, phone bezel linear-gradient(#FFF -> #F3EFFF) radius 44px, .tt-root background #F7F5FF with both ::before (grid) and ::after (vignette) display:none, PlayerNotes cards white with purple 'Player mode' eyebrow rgb(124,58,237) and no glow. Skin switching works (neotiffin -> dark bezel #171E2F + neon screen gradients + notch back; sugarrush -> peach bezel/screen tokens; back to playsuper restores light). Regressions pass: rarity clamp held >=40 gap after 40x ArrowLeft on every thumb (40/80/140/490, order intact); physical checkout Beco towels -> 'Confirm claim' -> confirmed with 'Delivered by Tue, 1 Sept' + address, balance 250->150, redeemed 1; digital checkout Amazon Rs500 voucher -> 'Pay Rs349 via UPI' -> confirmed with voucher code AM-I0N8-7EYA. Only cosmetic/skin-consistency nits and one pre-existing DOM nesting console error found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "RewardCard (nested button)",
+        "issue": "React console error on every load: 'In HTML, <button> cannot be a descendant of <button>. This will cause a hydration error.' The goal/crosshair button [data-testid=goal-btn-*] is rendered inside the card <button data-testid=reward-card-*>. Invalid HTML + a11y/hydration risk; interactions still work. Fix by making the card a div[role=button] or moving the goal button outside the card button.",
+        "selector": "[data-testid^=\"reward-card-\"] > [data-testid^=\"goal-btn-\"]",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "PlaySuper skin — RewardSheet confirmed step",
+        "issues": [
+          "Cyberpunk leftovers not re-skinned for playsuper: the success badge is still a clip-path green diamond, and 'VOUCHER CODE' / 'APPLIED TO YOUR ACCOUNT · VALID 30 DAYS' / 'COPY' render in uppercase monospace on a yellow panel — clashes with the Poppins sentence-case light-purple system."
+        ]
+      },
+      {
+        "screen": "PlaySuper skin — store misc",
+        "issues": [
+          "Empty shelf text renders as uppercase monospace low-contrast 'NOTHING HERE RIGHT NOW.' (light gray on white) — not sentence case / Poppins and weak contrast.",
+          "Track sub-labels 'TRK//01 · SYS ONLINE' and gamestrip disclaimer 'SIM_LOOP · stands in for host game' keep the cyber mono voice inside the light skin.",
+          "Rarity chip on cards renders with wide tracking so 'COMMON' reads as 'COMM ON'.",
+          "Mobile (375x812) sticky goal bar and WHY? FAB are now correctly viewport-pinned (P1 fix from iteration_1 holds) but are still dark slabs/teal in the playsuper skin."
+        ]
+      },
+      {
+        "screen": "PlaySuper skin — Studio console (deferred per request, logged only)",
+        "issues": [
+          "Right-hand studio console remains fully cyberpunk (dark panels, neon cyan/pink sliders, mono uppercase) while the page shell is light purple; playsuper topbar/left phone are light, producing a split aesthetic."
+        ]
+      },
+      {
+        "screen": "neotiffin / sugarrush skins",
+        "issues": [
+          "In the alternate skins the notch is visible and geometrically overlaps the game strip (notch 135.2-157.8 vs strip 124.1-242.7), and 'Neo-Mumbai 2087' truncates to 'NEO-MUMBAI 2…'. Low priority since playsuper is default, but same class of defect as P1c."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix nested <button> in RewardCard (card button contains goal button) — removes the recurring React hydration error.",
+    "Extend [data-skin=playsuper] overrides to the RewardSheet confirmed/voucher block, .tt-shelf-empty, track/gamestrip mono captions and card rarity chip tracking.",
+    "Optional: hide/reposition the notch in neotiffin/sugarrush too, or add top padding to the game strip in those skins."
+  ],
+  "critical_code_review_comments": [
+    "index.css now carries three large per-skin override blocks; consider splitting into skins/playsuper.css, skins/neotiffin.css, skins/sugarrush.css (file is well past 2600 lines).",
+    "The double-label approach (.tt-milestone-label-full + -short with display !important) works but duplicates copy in the DOM for every milestone; a JS media-query hook (or CSS content swap) would avoid shipping both strings and the !important overrides.",
+    "playsuper overrides are applied selector-by-selector rather than by re-mapping the design tokens (--deep/--void/--accent...), which is why several components (sheet confirm, empty state, studio console) were missed. Prefer token remapping in [data-skin=playsuper] then only patch clip-paths/fonts."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend-only prototype)", "frontend": "100% of targeted checks (P1a, P1b, P1c, P2 shell, skin switch, rarity clamp, physical + digital checkout) pass; cosmetic skin-consistency gaps remain"},
+  "seed_data_creation": "None — all state in-memory; balance raised via repeated Serve clicks (250 -> 950) to reach affordable digital rewards.",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_self_test": true,
+  "test_credentials": "Not applicable — no auth.",
+  "context_for_next_testing_agent": "Verified at 1440x900 and 375x812. P1a: computed display of .tt-milestone-label-full/-short is correct at both breakpoints (desktop full/inline+short/none, mobile reversed); innerText arrays ['Common','Rare','Epic','Legendary'] and ['Comn','Rare','Epic','Legnd']. P1b: [data-testid=expiry-ribbon] = '100 🪙 expire in 30 days' at both viewports. P1c: playsuper .tt-phone-notch display none; overlap test rect-based. P2 computed values recorded in summary. Skin selector testids are [data-testid=skin-playsuper|skin-neotiffin|skin-sugarrush] in Studio mode. Rarity slider testids [data-testid=rarity-slider-{tier}] / value [data-testid=rarity-value-{tier}]; keyboard arrows work after clicking the thumb. Checkout: coupon/giftcard items are unaffordable at the starting 250 balance — click Serve ~14 times (+50 each) to reach 950 before testing the digital path. Voucher Copy fallback (iteration_1 LOW issue) was not re-tested.",
+  "rca_of_the_issue": "All three P1 bugs are fixed by CSS: index.css:1341-1345 gates the full/short milestone spans with !important at the 767px breakpoint (both spans still exist in RewardTrack.jsx, only one is displayed); Store.jsx ExpiryRibbon interpolates <b>{days}</b> from state.coinExpiryDays (30) so the number renders; index.css:2684 sets [data-skin=playsuper] .tt-phone-notch{display:none}, overriding the earlier line 114 background-only rule, so the notch cannot cover the game strip. Remaining findings are skin-coverage gaps (components without playsuper overrides) and an invalid nested-button in RewardCard."
+}
