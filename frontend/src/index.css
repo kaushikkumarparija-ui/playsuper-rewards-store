@@ -720,7 +720,7 @@ body {
 .tt-right { min-width: 0; }
 @media (max-width: 900px) {
     .tt-topbar { grid-template-columns: 1fr auto; padding: 14px 16px; }
-    .tt-topbar-meta { display: none; }
+    .tt-topbar-meta-txt { display: none; }
     .tt-main { grid-template-columns: 1fr; padding: 20px 12px 40px; gap: 20px; }
     .tt-left { perspective: none; }
 }
@@ -2396,7 +2396,8 @@ body {
         padding-top: calc(12px + env(safe-area-inset-top));
     }
     .tt-topbar-brandsub { display: none; }
-    .tt-topbar-meta { display: none; }
+    .tt-topbar-meta-txt { display: none; }
+    .tt-topbar-meta { gap: 0; }
     .tt-topbar-logo { width: 34px; height: 34px; font-size: 13px; }
     .tt-topbar-brandline { font-size: 13px; }
 
@@ -2752,3 +2753,627 @@ body {
 }
 [data-skin="playsuper"] .tt-notes-stat-label { color: #6B7280; font-family: "Poppins", sans-serif; letter-spacing: 0.02em; text-transform: uppercase; font-size: 10px; }
 [data-skin="playsuper"] .tt-notes-stat-value { color: #111827; font-family: "Poppins", sans-serif; letter-spacing: -0.01em; }
+
+
+/* =====================================================================
+   EXPLAIN MODE — dot, hover card (desktop), bottom sheet (touch), toggle.
+   Purple accent lives on a token so it reads on both skins.
+   Card is rendered via ReactDOM.createPortal into <body>, so we tag it
+   with .tt-explain-skin-<skin> instead of relying on [data-skin] cascade.
+   ===================================================================== */
+:root {
+    --tt-explain: #A78BFA;
+    --tt-explain-strong: #7C3AED;
+    --tt-explain-rgb: 124, 58, 237;
+}
+[data-skin="neotiffin"] {
+    --tt-explain: #FF67C2;
+    --tt-explain-strong: #FF2E88;
+    --tt-explain-rgb: 255, 46, 136;
+}
+[data-skin="carromclub"] {
+    --tt-explain: #B08968;
+    --tt-explain-strong: #7C4A24;
+    --tt-explain-rgb: 124, 74, 36;
+}
+[data-skin="sugarrush"] {
+    --tt-explain: #FF7BAC;
+    --tt-explain-strong: #EC407A;
+    --tt-explain-rgb: 236, 64, 122;
+}
+
+/* Toggle in the top bar */
+.tt-explain-toggle {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px 5px 9px;
+    background: transparent;
+    border: 1px solid rgba(var(--tt-explain-rgb), 0.35);
+    border-radius: 999px;
+    font: 500 11px "Poppins", "Rajdhani", sans-serif;
+    letter-spacing: 0.02em;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+.tt-explain-toggle:hover {
+    color: var(--text);
+    border-color: rgba(var(--tt-explain-rgb), 0.6);
+}
+.tt-explain-toggle-dot {
+    width: 7px; height: 7px; border-radius: 999px;
+    background: rgba(var(--tt-explain-rgb), 0.45);
+    transition: background .15s ease, box-shadow .15s ease;
+}
+.tt-explain-toggle-on {
+    background: rgba(var(--tt-explain-rgb), 0.14);
+    border-color: rgba(var(--tt-explain-rgb), 0.7);
+    color: var(--tt-explain-strong);
+}
+.tt-explain-toggle-on .tt-explain-toggle-dot {
+    background: var(--tt-explain-strong);
+    box-shadow: 0 0 0 3px rgba(var(--tt-explain-rgb), 0.22);
+}
+[data-skin="playsuper"] .tt-explain-toggle {
+    color: #6B7280;
+    border-color: #DDD6FE;
+    font-family: "Poppins", sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+}
+[data-skin="playsuper"] .tt-explain-toggle:hover {
+    color: #111827; border-color: #7C3AED;
+}
+[data-skin="playsuper"] .tt-explain-toggle-on {
+    background: #F5F3FF; color: #7C3AED; border-color: #7C3AED;
+}
+[data-skin="playsuper"] .tt-explain-toggle-on .tt-explain-toggle-dot {
+    background: #7C3AED; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.22);
+}
+
+/* The purple dot itself */
+.tt-explain-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 999px;
+    background: var(--tt-explain-strong);
+    box-shadow:
+        0 0 0 3px rgba(var(--tt-explain-rgb), 0.18),
+        0 0 12px rgba(var(--tt-explain-rgb), 0.35);
+    vertical-align: middle;
+    margin-left: 6px;
+    cursor: help;
+    transition: transform .15s ease, box-shadow .15s ease;
+    position: relative;
+    z-index: 1;
+    -webkit-tap-highlight-color: transparent;
+}
+.tt-explain-dot:hover,
+.tt-explain-dot:focus-visible {
+    transform: scale(1.2);
+    box-shadow:
+        0 0 0 4px rgba(var(--tt-explain-rgb), 0.28),
+        0 0 18px rgba(var(--tt-explain-rgb), 0.55);
+    outline: none;
+}
+
+/* Anchored hover card (desktop) */
+.tt-explain-card {
+    z-index: 9999;
+    width: 300px;
+    max-width: calc(100vw - 24px);
+    padding: 12px 14px 14px;
+    background: #FFFFFF;
+    color: #111827;
+    border: 1px solid rgba(var(--tt-explain-rgb), 0.35);
+    border-radius: 14px;
+    box-shadow:
+        0 24px 48px -14px rgba(17, 24, 39, 0.32),
+        0 8px 20px -8px rgba(var(--tt-explain-rgb), 0.35);
+    backdrop-filter: blur(14px);
+    font-family: "Poppins", sans-serif;
+    pointer-events: auto;
+}
+.tt-explain-card.tt-explain-skin-neotiffin {
+    background: rgba(12, 20, 36, 0.94);
+    color: #E8F4FF;
+    border-color: rgba(var(--tt-explain-rgb), 0.6);
+    border-radius: 4px;
+    clip-path: var(--clip-sm);
+    box-shadow:
+        0 24px 48px -14px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(var(--tt-explain-rgb), 0.3),
+        0 0 28px rgba(var(--tt-explain-rgb), 0.45);
+    backdrop-filter: blur(20px);
+    font-family: "Rajdhani", sans-serif;
+}
+
+/* Rows */
+.tt-explain-row {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 12px;
+    padding: 8px 0;
+    align-items: start;
+}
+.tt-explain-row + .tt-explain-row {
+    border-top: 1px solid rgba(17, 24, 39, 0.08);
+}
+.tt-explain-skin-neotiffin .tt-explain-row + .tt-explain-row,
+.tt-explain-sheet.tt-explain-skin-neotiffin .tt-explain-row + .tt-explain-row {
+    border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.tt-explain-label {
+    font-family: "Share Tech Mono", ui-monospace, "SF Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tt-explain-strong);
+    padding-top: 2px;
+    font-weight: 500;
+}
+.tt-explain-body {
+    font-size: 12px;
+    line-height: 1.55;
+    color: inherit;
+}
+
+/* Bottom sheet variant (touch / narrow) */
+.tt-explain-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 17, 26, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.tt-explain-sheet {
+    width: 100%;
+    max-width: 520px;
+    background: #FFFFFF;
+    color: #111827;
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    padding: 8px 20px 24px;
+    box-shadow: 0 -22px 48px -14px rgba(17, 24, 39, 0.45);
+    font-family: "Poppins", sans-serif;
+    border-top: 1px solid rgba(var(--tt-explain-rgb), 0.35);
+}
+.tt-explain-sheet-grip {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.15);
+    margin: 6px auto 10px;
+}
+.tt-explain-sheet-close {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--tt-explain-strong);
+    color: #FFFFFF;
+    font: 600 13px "Poppins", sans-serif;
+    letter-spacing: 0.01em;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -6px rgba(var(--tt-explain-rgb), 0.55);
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+.tt-explain-sheet-close:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -8px rgba(var(--tt-explain-rgb), 0.65);
+}
+.tt-explain-sheet-close:active {
+    transform: translateY(0);
+}
+.tt-explain-sheet.tt-explain-skin-neotiffin,
+.tt-explain-skin-neotiffin > .tt-explain-sheet {
+    background: rgba(8, 13, 24, 0.98);
+    color: #E8F4FF;
+    border-top: 1px solid rgba(var(--tt-explain-rgb), 0.6);
+    font-family: "Rajdhani", sans-serif;
+    box-shadow:
+        0 -22px 48px -14px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(var(--tt-explain-rgb), 0.35);
+}
+.tt-explain-skin-neotiffin .tt-explain-sheet-grip {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Mobile safety: never allow bottom sheet content to overflow */
+@media (max-width: 480px) {
+    .tt-explain-sheet { padding: 8px 16px 20px; }
+    .tt-explain-row { grid-template-columns: 54px 1fr; gap: 10px; }
+}
+
+/* =====================================================================
+   PLAYSUPER STUDIO CONSOLE — light dashboard variant.
+   Denser than the store on purpose: that density is the contrast between
+   the two surfaces. No chamfers, no scanlines, no glow — semantic colours
+   (green / amber / red) stay untouched.
+   ===================================================================== */
+[data-skin="playsuper"] .tt-console {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    color: #111827;
+    font-family: "Poppins", sans-serif;
+    clip-path: none;
+    border-radius: 16px;
+    background-image: none;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04),
+                0 8px 24px -12px rgba(17, 24, 39, 0.08);
+    padding: 20px 22px 22px;
+}
+[data-skin="playsuper"] .tt-console-topbar {
+    padding-bottom: 14px;
+    border-bottom: 1px solid #E5E7EB;
+    margin-bottom: 16px;
+}
+[data-skin="playsuper"] .tt-console-eyebrow {
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #7C3AED;
+    font-weight: 600;
+}
+[data-skin="playsuper"] .tt-console-h1 {
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: #111827;
+    text-shadow: none;
+    margin-top: 2px;
+}
+[data-skin="playsuper"] .tt-console-replay {
+    background: #F5F3FF;
+    border: 1px solid #DDD6FE;
+    color: #7C3AED;
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    padding: 6px 12px;
+    clip-path: none;
+    border-radius: 999px;
+}
+[data-skin="playsuper"] .tt-console-replay:hover {
+    background: #EDE9FE;
+    border-color: #7C3AED;
+}
+[data-skin="playsuper"] .tt-console-live {
+    background: #ECFDF5;
+    border: 1px solid #BBF7D0;
+    color: #059669;
+    font-family: "Poppins", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 5px 10px;
+    clip-path: none;
+    border-radius: 999px;
+    font-weight: 600;
+}
+[data-skin="playsuper"] .tt-console-live-dot {
+    background: #10B981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    transform: none;
+    border-radius: 999px;
+    width: 6px; height: 6px;
+}
+
+/* Metric cards */
+[data-skin="playsuper"] .tt-metric {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    clip-path: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    overflow: hidden;
+}
+[data-skin="playsuper"] .tt-metric::before { display: none; }
+[data-skin="playsuper"] .tt-metric-label {
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #6B7280;
+    font-weight: 500;
+}
+[data-skin="playsuper"] .tt-metric-icon { color: #7C3AED; }
+[data-skin="playsuper"] .tt-metric-value {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+    color: #111827;
+    letter-spacing: -0.01em;
+    text-shadow: none;
+}
+[data-skin="playsuper"] .tt-metric-red .tt-metric-value {
+    color: #DC2626; text-shadow: none;
+}
+[data-skin="playsuper"] .tt-metric-amber .tt-metric-value {
+    color: #D97706; text-shadow: none;
+}
+[data-skin="playsuper"] .tt-metric-green .tt-metric-value {
+    color: #059669; text-shadow: none;
+}
+
+/* Section heads */
+[data-skin="playsuper"] .tt-console-section-head {
+    border-top: 1px solid #E5E7EB;
+    margin-top: 20px;
+    padding-top: 18px;
+}
+[data-skin="playsuper"] .tt-console-section-eyebrow {
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #7C3AED;
+    font-weight: 600;
+}
+[data-skin="playsuper"] .tt-console-section-title {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: #111827;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    text-shadow: none;
+    margin-top: 4px;
+}
+[data-skin="playsuper"] .tt-console-section-sub {
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    color: #6B7280;
+    font-weight: 400;
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+/* Skin selector cards */
+[data-skin="playsuper"] .tt-skin-btn {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    clip-path: none;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+}
+[data-skin="playsuper"] .tt-skin-btn:hover {
+    border-color: #DDD6FE;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -8px rgba(124, 58, 237, 0.18);
+}
+[data-skin="playsuper"] .tt-skin-btn-active {
+    border-color: #7C3AED;
+    background: #F5F3FF;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+[data-skin="playsuper"] .tt-skin-swatch {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+}
+[data-skin="playsuper"] .tt-skin-name {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: #111827;
+    letter-spacing: 0;
+    text-transform: none;
+}
+[data-skin="playsuper"] .tt-skin-name svg { color: #7C3AED; }
+[data-skin="playsuper"] .tt-skin-note {
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+    color: #6B7280;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+/* Panels */
+[data-skin="playsuper"] .tt-console-panel {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    clip-path: none;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+}
+[data-skin="playsuper"] .tt-console-panel-title {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: #111827;
+    letter-spacing: 0;
+    text-transform: none;
+}
+[data-skin="playsuper"] .tt-console-panel-sub {
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    color: #6B7280;
+    font-weight: 400;
+    margin-top: 4px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+
+/* Rarity rows */
+[data-skin="playsuper"] .tt-rarity-row {
+    border-bottom: 1px solid #F3F4F6;
+    grid-template-columns: 110px 1fr 72px;
+    gap: 14px;
+    padding: 8px 0;
+}
+[data-skin="playsuper"] .tt-rarity-row:last-child { border-bottom: none; }
+[data-skin="playsuper"] .tt-rarity-label {
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    color: #4B5563;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 500;
+}
+[data-skin="playsuper"] .tt-rarity-swatch {
+    width: 8px; height: 8px;
+    transform: none;
+    border-radius: 999px;
+}
+[data-skin="playsuper"] .tt-rarity-value {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: #111827;
+    letter-spacing: 0;
+}
+[data-skin="playsuper"] .tt-rarity-value span {
+    color: #F59E0B;
+    font-size: 12px;
+}
+
+/* Slider rows */
+[data-skin="playsuper"] .tt-slider-row {
+    border-bottom: 1px solid #F3F4F6;
+    grid-template-columns: 200px 1fr 80px;
+    gap: 14px;
+    padding: 10px 0;
+}
+[data-skin="playsuper"] .tt-slider-row:last-child { border-bottom: none; }
+[data-skin="playsuper"] .tt-slider-label {
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    color: #4B5563;
+    font-weight: 500;
+}
+[data-skin="playsuper"] .tt-slider-value {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: #111827;
+    letter-spacing: 0;
+}
+
+/* Sliders (thumb + track) */
+[data-skin="playsuper"] .tt-console [role="slider"] {
+    background: #FFFFFF !important;
+    border: 2px solid #7C3AED !important;
+    width: 16px !important;
+    height: 16px !important;
+    transform: none;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35) !important;
+    border-radius: 999px !important;
+}
+[data-skin="playsuper"] .tt-console [data-orientation="horizontal"] {
+    height: 4px !important;
+    background: #E5E7EB !important;
+    border-radius: 999px !important;
+}
+[data-skin="playsuper"] .tt-console [data-orientation="horizontal"] [data-orientation="horizontal"] {
+    background: #7C3AED !important;
+    height: 4px !important;
+    box-shadow: none;
+    border-radius: 999px !important;
+}
+
+/* Guardrails — white cards with outlined status pill */
+[data-skin="playsuper"] .tt-guardrail {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    clip-path: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    overflow: visible;
+    gap: 6px;
+}
+[data-skin="playsuper"] .tt-guardrail::before { display: none; }
+[data-skin="playsuper"] .tt-guardrail-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px 3px 8px;
+    border-radius: 999px;
+    font-family: "Poppins", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    width: fit-content;
+    border: 1px solid currentColor;
+    background: transparent;
+}
+[data-skin="playsuper"] .tt-guardrail-green .tt-guardrail-status {
+    color: #059669;
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+}
+[data-skin="playsuper"] .tt-guardrail-amber .tt-guardrail-status {
+    color: #B45309;
+    background: #FFFBEB;
+    border-color: #FDE68A;
+}
+[data-skin="playsuper"] .tt-guardrail-red .tt-guardrail-status {
+    color: #B91C1C;
+    background: #FEF2F2;
+    border-color: #FECACA;
+}
+[data-skin="playsuper"] .tt-guardrail-pip {
+    width: 6px; height: 6px;
+    transform: none;
+    border-radius: 999px;
+    box-shadow: none;
+}
+[data-skin="playsuper"] .tt-guardrail-pip-green { background: #10B981; }
+[data-skin="playsuper"] .tt-guardrail-pip-amber { background: #F59E0B; }
+[data-skin="playsuper"] .tt-guardrail-pip-red { background: #EF4444; }
+[data-skin="playsuper"] .tt-guardrail-label {
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    color: #6B7280;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 500;
+    margin-top: 6px;
+}
+[data-skin="playsuper"] .tt-guardrail-value {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: #111827;
+    letter-spacing: -0.01em;
+    margin-top: 2px;
+}
+[data-skin="playsuper"] .tt-guardrail-hint {
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    color: #6B7280;
+    font-weight: 400;
+    margin-top: 6px;
+    line-height: 1.45;
+}
+
+/* Cashback line item in the checkout sheet */
+.tt-sheet-line-cashback .tt-sheet-cashback-value {
+    color: var(--semantic-green);
+    font-weight: 600;
+}
+[data-skin="playsuper"] .tt-sheet-line-cashback {
+    background: #ECFDF5;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-top: 4px;
+}
+[data-skin="playsuper"] .tt-sheet-line-cashback .tt-sheet-line-label {
+    color: #047857;
+    font-weight: 500;
+}
+[data-skin="playsuper"] .tt-sheet-line-cashback .tt-sheet-cashback-value {
+    color: #059669;
+}
+

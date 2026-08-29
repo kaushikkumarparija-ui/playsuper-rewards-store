@@ -5,6 +5,7 @@ import { RARITY_ORDER, RARITY_LABEL, RARITY_ACCENT_CONSOLE } from "@/data/catalo
 import {
   Activity, Coins, TrendingDown, ShieldAlert, RefreshCw, Palette, Layers,
 } from "lucide-react";
+import { ExplainDot } from "./ExplainDot";
 
 const SKINS = [
   { id: "playsuper", name: "PlaySuper", note: "Light purple SaaS default" },
@@ -21,6 +22,12 @@ function guardrailState(avgPrice) {
 function iapCannibalisation(avgPrice) {
   const raw = Math.max(0, (500 - avgPrice) / 500);
   return Math.min(48, Math.round(raw * 60));
+}
+// Cashback dampens cannibalisation: each 10 coins/₹100 buys back ~6 points of
+// IAP displacement, up to the gross figure itself. Simple model — matches the
+// intuition that purchase-earn turns redemption into an IAP driver.
+function cashbackOffset(rate) {
+  return Math.max(0, Math.round(rate * 0.6));
 }
 
 export function StudioConsole() {
@@ -48,7 +55,9 @@ export function StudioConsole() {
         12 *
         (400 / avgPrice)
     );
-    const iap = iapCannibalisation(avgPrice);
+    const iapGross = iapCannibalisation(avgPrice);
+    const iapOffset = Math.min(iapGross, cashbackOffset(state.cashbackRatePer100));
+    const iapNet = Math.max(0, iapGross - iapOffset);
 
     // Ladder integrity check — thanks to the clamp this should always be "ok".
     const ladderStrict = RARITY_ORDER.every((r, i) => {
@@ -61,25 +70,30 @@ export function StudioConsole() {
       coinsEmittedPerDay,
       sinkPct,
       brandFundedValuePerDay,
-      iap,
+      iap: iapNet,
+      iapGross,
+      iapNet,
+      iapOffset,
       ladderStrict,
     };
-  }, [state.rarityPrices, state.coinsPerLevel, state.conversionRate, state.rewards]);
+  }, [state.rarityPrices, state.coinsPerLevel, state.conversionRate, state.rewards, state.cashbackRatePer100]);
 
   const guardrail = guardrailState(derived.avgPrice);
 
   const guardrails = [
     {
       id: "iap-canni",
-      label: "IAP cannibalisation",
-      value: `${derived.iap}%`,
+      label: "IAP cannibalisation (net)",
+      value: `${derived.iapNet}%`,
       hint:
-        derived.iap < 15
-          ? "Healthy. Coins are augmenting, not replacing, IAP."
-          : derived.iap < 30
-          ? "Watch it. A few rarity tiers are priced softly."
-          : "Coins are displacing paid gems. Raise rarity prices.",
-      status: derived.iap < 15 ? "green" : derived.iap < 30 ? "amber" : "red",
+        derived.iapNet === 0
+          ? `Gross ${derived.iapGross}% · cashback offsets ${derived.iapOffset} pts · redemption is fully IAP-neutral.`
+          : derived.iapNet < 15
+          ? `Gross ${derived.iapGross}% · cashback offsets ${derived.iapOffset} pts · healthy after purchase-earn.`
+          : derived.iapNet < 30
+          ? `Gross ${derived.iapGross}% · cashback offsets ${derived.iapOffset} pts · softening but still watch it.`
+          : `Gross ${derived.iapGross}% · cashback offsets only ${derived.iapOffset} pts · raise cashback or rarity prices.`,
+      status: derived.iapNet < 15 ? "green" : derived.iapNet < 30 ? "amber" : "red",
     },
     {
       id: "avg-rarity",
@@ -153,17 +167,21 @@ export function StudioConsole() {
         <MetricCard icon={<Coins size={14} />} label="Coins emitted / day"
           value={derived.coinsEmittedPerDay.toLocaleString("en-IN")} />
         <MetricCard icon={<Activity size={14} />} label="Coin sink"
-          value={`${derived.sinkPct}%`} />
+          value={`${derived.sinkPct}%`} explainId="coin-sink" />
         <MetricCard icon={<ShieldAlert size={14} />} label="Brand-funded value / day"
           value={`₹${derived.brandFundedValuePerDay.toLocaleString("en-IN")}`} />
         <MetricCard icon={<TrendingDown size={14} />} label="IAP vs holdout"
           value={`-${derived.iap}%`}
+          explainId="iap-guardrail"
           status={derived.iap >= 30 ? "red" : derived.iap >= 15 ? "amber" : "green"} />
       </div>
 
       {/* Game skin selector — proves the store is a theming system, not one screen. */}
       <div className="tt-console-section-head">
-        <div className="tt-console-section-eyebrow">Game skin</div>
+        <div className="tt-console-section-eyebrow">
+          Game skin
+          <ExplainDot id="skin-switcher" />
+        </div>
         <div className="tt-console-section-title">One store, many worlds</div>
         <div className="tt-console-section-sub">
           Swaps only design tokens on the phone — palette and type. Layout,
@@ -205,7 +223,10 @@ export function StudioConsole() {
 
       <div className="tt-console-panels">
         <section className="tt-console-panel">
-          <div className="tt-console-panel-title">Rarity coin prices</div>
+          <div className="tt-console-panel-title">
+            Rarity coin prices
+            <ExplainDot id="rarity-sliders" />
+          </div>
           <div className="tt-console-panel-sub">
             Intrinsic override — the coin toll on every card of that tier.
             Clamped to keep Common &lt; Rare &lt; Epic &lt; Legendary.
@@ -251,6 +272,7 @@ export function StudioConsole() {
 
           <SliderRow testId="conversion-slider"
             label="Conversion rate (game → coins)"
+            explainId="conversion-rate"
             value={state.conversionRate}
             min={0.05} max={0.5} step={0.01}
             format={(v) => v.toFixed(2)}
@@ -267,6 +289,13 @@ export function StudioConsole() {
             min={7} max={180} step={1}
             format={(v) => `${v} days`}
             onChange={(v) => dispatch({ type: "SET_EXPIRY", value: v })} />
+          <SliderRow testId="cashback-slider"
+            label="Cashback rate (coins per ₹100)"
+            explainId="cashback-rate"
+            value={state.cashbackRatePer100}
+            min={0} max={60} step={1}
+            format={(v) => `+${v} 🪙`}
+            onChange={(v) => dispatch({ type: "SET_CASHBACK", value: v })} />
         </section>
       </div>
 
@@ -301,23 +330,27 @@ export function StudioConsole() {
   );
 }
 
-function MetricCard({ icon, label, value, status }) {
+function MetricCard({ icon, label, value, status, explainId }) {
   return (
     <div className={`tt-metric ${status ? `tt-metric-${status}` : ""}`}
       data-testid={`metric-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
       <div className="tt-metric-label">
         <span className="tt-metric-icon">{icon}</span>
         {label}
+        {explainId && <ExplainDot id={explainId} />}
       </div>
       <div className="tt-metric-value">{value}</div>
     </div>
   );
 }
 
-function SliderRow({ label, value, min, max, step, format, onChange, testId }) {
+function SliderRow({ label, value, min, max, step, format, onChange, testId, explainId }) {
   return (
     <div className="tt-slider-row" data-testid={testId}>
-      <div className="tt-slider-label">{label}</div>
+      <div className="tt-slider-label">
+        {label}
+        {explainId && <ExplainDot id={explainId} />}
+      </div>
       <div className="tt-slider-slider">
         <Slider value={[value]} min={min} max={max} step={step}
           onValueChange={(v) => onChange(v[0])} />

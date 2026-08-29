@@ -3,6 +3,7 @@ import { CountingNumber } from "./CountingNumber";
 import { useEconomy } from "@/context/EconomyContext";
 import { RARITY_ACCENT_STORE, RARITY_LABEL } from "@/data/catalogue";
 import { Sparkles, Crosshair } from "lucide-react";
+import { ExplainDot } from "./ExplainDot";
 
 export function RewardCard({ reward, shelf, onOpen }) {
   const { coinPriceFor, levelsToUnlock, state, dispatch } = useEconomy();
@@ -47,6 +48,7 @@ export function RewardCard({ reward, shelf, onOpen }) {
           <span className="tt-card-newbrand" data-testid="new-brand-badge">
             <Sparkles size={10} strokeWidth={2.2} />
             New brand
+            <ExplainDot id="new-brand" />
           </span>
         )}
         <span className="tt-card-rarity">{RARITY_LABEL[reward.rarity]}</span>
@@ -69,6 +71,7 @@ export function RewardCard({ reward, shelf, onOpen }) {
         <div className="tt-card-name">{reward.name}</div>
 
         <div className="tt-card-price-row">
+          <ExplainDot id="price-format" />
           {reward.cashPrice > 0 ? (
             <span className="tt-card-price">
               ₹{reward.cashPrice.toLocaleString("en-IN")}
@@ -105,6 +108,7 @@ export function RewardCard({ reward, shelf, onOpen }) {
             <div className="tt-card-lock-text">
               <span className="tt-card-lock-levels">{levels}</span>
               <span> levels → unlocked</span>
+              <ExplainDot id="levels-to-unlock" />
             </div>
             <div className="tt-card-lock-bar">
               <motion.div

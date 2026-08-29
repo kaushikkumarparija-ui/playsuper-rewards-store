@@ -5,13 +5,14 @@ import { PlayerNotes } from "./PlayerNotes";
 import { StudioConsole } from "./StudioConsole";
 
 function Shell({ mode, setMode }) {
-  const { state } = useEconomy();
+  const { state, dispatch } = useEconomy();
   return (
     <div
       className={`tt-root tt-mode-${mode}`}
       data-testid="tt-root"
       data-mode={mode}
       data-skin={state.gameSkin}
+      data-explain={state.explainMode ? "on" : "off"}
     >
       <header className="tt-topbar">
         <div className="tt-topbar-brand">
@@ -36,8 +37,19 @@ function Shell({ mode, setMode }) {
         </div>
 
         <div className="tt-topbar-meta">
-          <span className="tt-topbar-meta-dot" />
-          One shared economy · both surfaces
+          <button
+            className={`tt-explain-toggle ${state.explainMode ? "tt-explain-toggle-on" : ""}`}
+            onClick={() => dispatch({ type: "TOGGLE_EXPLAIN" })}
+            data-testid="explain-toggle"
+            aria-pressed={state.explainMode}
+          >
+            <span className="tt-explain-toggle-dot" />
+            Explain
+          </button>
+          <span className="tt-topbar-meta-txt">
+            <span className="tt-topbar-meta-dot" />
+            One shared economy · both surfaces
+          </span>
         </div>
       </header>
 

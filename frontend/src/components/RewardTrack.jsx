@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEconomy } from "@/context/EconomyContext";
 import { RARITY_ORDER, RARITY_LABEL, RARITY_LABEL_SHORT, RARITY_ACCENT_STORE, MILESTONE_POS } from "@/data/catalogue";
 import { Lock, Check, X as XIcon, Crosshair } from "lucide-react";
+import { ExplainDot } from "./ExplainDot";
 
 // Compressed non-linear position: gaps between rarities shrink toward Legendary.
 // Rarity index → fixed % on track. Balance interpolates between nearest milestones.
@@ -54,7 +55,10 @@ export function RewardTrack() {
   return (
     <div className="tt-track" data-testid="reward-track">
       <div className="tt-track-head">
-        <div className="tt-track-title">Reward track</div>
+        <div className="tt-track-title">
+          Reward track
+          <ExplainDot id="reward-track" />
+        </div>
       </div>
 
       <div className="tt-track-rail-wrap">

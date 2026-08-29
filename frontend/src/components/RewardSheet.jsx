@@ -44,6 +44,8 @@ export function RewardSheet({ reward, onClose }) {
     reward && state.discoveryPhase === "revealed" && reward.id === DISCOVERY_HERO_ID;
   const cashDue = isOnTheHouse ? 0 : reward?.cashPrice ?? 0;
   const savings = reward ? Math.max(0, reward.originalPrice - reward.cashPrice) : 0;
+  // Purchase-earn: cash paid at checkout grants bonus coins back.
+  const cashbackCoins = Math.round((cashDue / 100) * state.cashbackRatePer100);
 
   const nextGoal = useMemo(() => {
     if (!reward) return null;
@@ -219,6 +221,14 @@ export function RewardSheet({ reward, onClose }) {
                       {cashDue > 0 ? `₹${cashDue.toLocaleString("en-IN")}` : "Free"}
                     </span>
                   </div>
+                  {cashbackCoins > 0 && (
+                    <div className="tt-sheet-line tt-sheet-line-cashback" data-testid="sheet-cashback-line">
+                      <span className="tt-sheet-line-label">Earns you back</span>
+                      <span className="tt-sheet-line-value tt-sheet-line-coin tt-sheet-cashback-value">
+                        + {cashbackCoins.toLocaleString("en-IN")} 🪙
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Address — only for physical items */}

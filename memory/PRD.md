@@ -1,45 +1,61 @@
 # Tiffin Tycoon — Rewards Store Prototype
 
-## Original problem statement
-Frontend-only React clickable prototype of an in-game rewards store for a casual mobile cooking game (Tiffin Tycoon), plus the studio-side console that configures it. All state in React memory. Toggle between Player mode (mobile phone frame + explanatory notes) and Studio mode (mobile phone frame + dense desktop-style console). Both surfaces read from ONE shared economy model.
+## Original Problem Statement
+Frontend-only React web app prototype of an in-game rewards store, alongside a studio-side console that configures it in real-time. Single shared Economy Context; Player mode (mobile view) + Studio mode (console view); Reward Track, affordability-based sorting; skin selector (PlaySuper, Carrom Club, Sugar Rush, Neo-Tiffin); checkout flow; **Explain Mode** for reviewer annotations.
+
+## Product Requirements
+- **State**: single `useReducer` in `context/EconomyContext.jsx`. No backend, no APIs.
+- **Two surfaces**: Player mode (mobile store) vs. Studio mode (economy console) reading from the same reducer, so slider drags in one instantly re-render the other.
+- **Reward Track** teaches the rarity ladder by plotting the player's balance against Common → Rare → Epic → Legendary. Affordability shelves ("Free with coins" / "Top up with cash" / "Keep playing to unlock") sort products by what the balance can actually reach, not by category.
+- **Economy levers** the studio can drag: rarity coin prices (clamped, ladder stays monotonic), conversion rate, coins/level, coin expiry, **cashback rate (coins per ₹100 cash)**, min-redemption floor, transaction sink %.
+- **Guardrails**: IAP cannibalisation shown gross vs net (cashback offsets it), coin sink %, avg rarity price, ladder integrity.
+- **Skins**: PlaySuper (light, Poppins, rounded — DEFAULT), Neo-Tiffin (cyberpunk stress-test), Carrom Club, Sugar Rush. Same layout, same copy, only design tokens swap.
+- **Explain Mode**: toggle in top bar; when on, purple dots appear next to key UI. Desktop = anchored hover card, Touch/narrow = full-width bottom sheet with backdrop. Cards rendered via React Portal into `document.body` so they never clip inside the phone frame.
+
+## Current status (2026-02-15)
+
+### ✅ Complete & verified
+- Player store, Reward Track, affordability shelves, checkout sheet, discovery/first-run moment
+- Endowed progress + cashback + status tiers + min-redemption threshold in reducer
+- **Cashback UI everywhere**: slider in Studio, "Earns you back" line in checkout, IAP guardrail split into gross vs net
+- PlaySuper light shell (top bar, phone frame, phone bezel, game strip, Studio Console)
+- Cyberpunk (Neo-Tiffin) as alternate skin, Carrom Club + Sugar Rush swatches
+- **Explain Mode**: 16 annotations, dots wired into Store, RewardTrack, RewardCard + Studio Console (skin-switcher, rarity-sliders, conversion-rate, cashback-rate, coin-sink, iap-guardrail). Portal + hover card on desktop, bottom sheet on mobile.
+- Explain toggle visible on mobile (only the caption text hides at ≤900px)
+
+### 🟠 Known partial / defects
+- `useEffect` missing-dep warning in `RewardSheet.jsx:31` (lint only, no runtime impact)
+- `RewardSheet.jsx:298` still contains the string "Neo-Mumbai node" from an earlier cyberpunk pass — feels off under the PlaySuper skin, minor copy issue.
+- Cashback line is hidden for free-with-coins rewards (correct behaviour — no cash paid means no cashback — but reviewers who only open free items won't see the mechanic surface. Consider showing "Trial-funded — no cashback" line for parity.)
+
+### 🔴 Not started
+- Nothing outstanding from user backlog. Live PlaySuper API integration was explicitly cancelled.
 
 ## Architecture
-- **Frontend only.** No backend, no Mongo, no auth (spec forbids).
-- Single React tree, `EconomyProvider` (`useReducer`) is the sole source of truth.
-- Split screen: `<PhoneFrame>` (always visible) + `<PlayerNotes>` or `<StudioConsole>` depending on mode.
+```
+/app/frontend/src/
+├── context/EconomyContext.jsx     single source of truth (useReducer)
+├── data/
+│   ├── catalogue.js               reward definitions + status tiers
+│   └── explain.js                 16 WHAT/WHY/VALUE annotations
+├── components/
+│   ├── TiffinTycoon.jsx           shell, mode switch, explain toggle
+│   ├── PhoneFrame.jsx / GameStrip.jsx
+│   ├── Store.jsx                  player-side mobile view
+│   ├── StudioConsole.jsx          desktop dashboard
+│   ├── RewardTrack.jsx / RewardCard.jsx / RewardSheet.jsx
+│   ├── ExplainDot.jsx             portal-driven annotation dot + card/sheet
+│   ├── DiscoveryCard.jsx / PlayerNotes.jsx
+│   └── ui/                        shadcn primitives (Slider used)
+├── App.js
+└── index.css                      ~3300 lines, [data-skin] overrides
+```
 
-### Key files
-- `src/context/EconomyContext.jsx` — reducer, `DISCOVERY_HERO_ID`, helpers (`isAffordable`, `levelsToUnlock`, `levelsToCoins`).
-- `src/data/catalogue.js` — 14 rewards spanning common/rare (emerging free trials) → epic/legendary (Amazon, boAt, SanDisk, Starbucks, Uber, Swiggy, Echo Pop).
-- `src/components/RewardTrack.jsx` — horizontal progression track (the store's spine). Milestones position proportionally, marker slides on balance change, crossings punctuate with snap-unlock flash. Milestone tap → sets `rarityFilter`.
-- `src/components/DiscoveryCard.jsx` — first-run non-blocking card ("You have 250 Gold coins. They're worth something real.").
-- `src/components/Store.jsx` — orchestrates phases: `gate` → `primed` → `revealed` (focused hero-only view) → `done` (full track + shelves).
-- `src/components/StudioConsole.jsx` — "Monetary policy" section (rarity + emission sliders), metric cards, guardrail rows, "Replay first-run" button.
-- `src/index.css` — all `tt-*` styles. Warm-dark store surface (espresso + saffron + chilli) vs cool-dark console (navy + muted cyan-teal). Semantic green/amber/red reserved exclusively for guardrails.
+## Test credentials
+N/A — no auth, no backend.
 
-### Design commitments (user-directed)
-- **Single theme, two committed surfaces.** No light/dark toggle. Every colour painted explicitly.
-- **Fonts**: Fraunces (store display) + Instrument Sans (store body) + IBM Plex Sans + JetBrains Mono (console).
-- **Motion budgeted to three places only**: milestone snap-unlock on crossings, coin balance count-up, slider-driven price tween. Nothing decorative.
-- **Reward track > shelves** as the visual spine.
-
-## What's been implemented (2026-02-28)
-- Economy model with sliders driving store live.
-- Discovery flow: gate → primed → revealed (focused Chai Point hero, "on the house", zero cost) → done.
-- Reward track with milestone taps as rarity filter + marker crossings unlock flash.
-- Three affordability shelves (Free with coins / Unlocked — top up / Keep playing) with `layout` framer-motion transitions between shelves.
-- Reward sheet with next-goal confirmation ("N levels → Epic unlocked").
-- Studio console with Monetary policy section, guardrails, replay-first-run.
-- Success test 1: verified via automation — 5 serves after discovery moves 2 items into "top" shelf.
-- Success test 2: verified via automation — Epic slider 500→40, prices and shelf placement update immediately.
-
-## User personas
-- **Player**: casual mobile game player skimming the phone in ≤30s. Needs "this is real, not a scam" moment fast.
-- **Studio economy team**: needs to tune the coin economy without ambiguity and see live consequences.
-
-## Prioritised backlog (P1 → P2)
-- **P1: Category filter inside a tab.** Secondary to affordability but useful.
-- **P1: Coin history / expiry timeline** — currently `coinExpiryDays` is set but not surfaced to player.
-- **P2: A/B test toggle on console** — hold-out simulation vs live model.
-- **P2: Reward inventory redeemed view** — "your claims" pane.
-- **P2: Screen-recorded walkthrough export** for demo playback.
+## Backlog (P1/P2, not requested)
+- P2: Fix the useEffect lint warning in RewardSheet
+- P2: Copy pass on the "Neo-Mumbai node" line for PlaySuper skin
+- P2: Show a trial-funded parity line in checkout for free rewards
+- P2: Cyberpunk skin (Neo-Tiffin) does not have its own Studio Console override — currently reads as generic dark, which is intentional but could be intensified.

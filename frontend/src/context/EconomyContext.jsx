@@ -32,6 +32,7 @@ const initialState = {
   },
   savedUpi: "player@ybl",
   gameSkin: "playsuper",
+  explainMode: false,
 
   rewards: CATALOGUE,
   redemptions: [],
@@ -134,6 +135,7 @@ function reducer(state, action) {
     case "SET_MIN_REDEMPTION": return { ...state, minRedemption: action.value };
     case "SET_SINK_PCT": return { ...state, transactionSinkPct: action.value };
     case "SET_GAME_SKIN": return { ...state, gameSkin: action.skin };
+    case "TOGGLE_EXPLAIN": return { ...state, explainMode: !state.explainMode };
 
     case "UPDATE_ADDRESS":
       return { ...state, savedAddress: { ...state.savedAddress, ...action.patch } };

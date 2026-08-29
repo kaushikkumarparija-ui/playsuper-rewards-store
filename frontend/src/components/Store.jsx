@@ -9,6 +9,7 @@ import { RewardTrack } from "./RewardTrack";
 import { GoalBar } from "./GoalBar";
 import { PlayerNotes } from "./PlayerNotes";
 import { ChevronLeft, Play, Zap, MapPin, Wallet, TimerReset, HelpCircle } from "lucide-react";
+import { ExplainDot } from "./ExplainDot";
 
 const TABS = [
   { id: "mall", label: "Mall" },
@@ -92,6 +93,7 @@ function ExpiryRibbon() {
       <span className="tt-expiry-copy">
         expire in <b>{days}</b> day{days === 1 ? "" : "s"}
       </span>
+      <ExplainDot id="coin-expiry" />
     </div>
   );
 }
@@ -144,6 +146,7 @@ function FullStore({ onOpen }) {
             {t.label}
           </button>
         ))}
+        <ExplainDot id="store-tabs" />
       </div>
 
       <LayoutGroup>
@@ -162,6 +165,7 @@ function FullStore({ onOpen }) {
                     <span className={`tt-shelf-dot tt-shelf-dot-${shelf.id}`} />
                     {shelf.title}
                     <span className="tt-shelf-count">{items.length}</span>
+                    <ExplainDot id={`shelf-${shelf.id}`} />
                   </div>
                   <div className="tt-shelf-sub">{shelf.subtitle}</div>
                 </header>
@@ -207,6 +211,7 @@ export function Store() {
         <button className="tt-store-back" data-testid="continue-playing-btn">
           <ChevronLeft size={16} strokeWidth={2.2} />
           Continue playing
+          <ExplainDot id="continue-playing" />
         </button>
         <div className="tt-store-balance" data-testid="coin-balance-pill">
           <CountingNumber value={state.balance} />
