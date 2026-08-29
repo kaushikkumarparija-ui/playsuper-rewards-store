@@ -1,0 +1,95 @@
+import { motion } from "framer-motion";
+import { CountingNumber } from "./CountingNumber";
+import { useEconomy } from "@/context/EconomyContext";
+import { RARITY_ACCENT_STORE, RARITY_LABEL } from "@/data/catalogue";
+import { Sparkles } from "lucide-react";
+
+export function RewardCard({ reward, shelf, onOpen }) {
+  const { coinPriceFor, levelsToUnlock, state } = useEconomy();
+  const coinCost = coinPriceFor(reward);
+  const accent = RARITY_ACCENT_STORE[reward.rarity];
+  const savings = Math.max(0, reward.originalPrice - reward.cashPrice);
+  const locked = shelf === "keep";
+  const levels = levelsToUnlock(reward);
+  const progress = Math.min(100, Math.round((state.balance / coinCost) * 100));
+
+  return (
+    <motion.button
+      type="button"
+      layout
+      layoutId={`card-${reward.id}`}
+      onClick={() => onOpen(reward)}
+      className={`tt-card ${locked ? "tt-card-locked" : ""}`}
+      data-testid={`reward-card-${reward.id}`}
+      data-shelf={shelf}
+      transition={{
+        layout: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+      }}
+      whileHover={{ y: -2 }}
+      style={{ "--rarity-accent": accent }}
+    >
+      <div className="tt-card-thumb" style={{ background: reward.color }}>
+        <span className="tt-card-brand">{reward.brand}</span>
+        {reward.funder === "emerging" && (
+          <span className="tt-card-newbrand" data-testid="new-brand-badge">
+            <Sparkles size={10} strokeWidth={2.2} />
+            New brand
+          </span>
+        )}
+        <span className="tt-card-rarity">{RARITY_LABEL[reward.rarity]}</span>
+      </div>
+
+      <div className="tt-card-body">
+        <div className="tt-card-name">{reward.name}</div>
+
+        <div className="tt-card-price-row">
+          {reward.cashPrice > 0 ? (
+            <span className="tt-card-price">
+              ₹{reward.cashPrice.toLocaleString("en-IN")}
+              <span className="tt-card-plus">+</span>
+              <span className="tt-card-coins">
+                <CountingNumber value={coinCost} />
+                <span className="tt-card-coin-icon">🪙</span>
+              </span>
+            </span>
+          ) : (
+            <span className="tt-card-price">
+              <span className="tt-card-coins tt-card-coins-solo">
+                <CountingNumber value={coinCost} />
+                <span className="tt-card-coin-icon">🪙</span>
+              </span>
+              <span className="tt-card-free-tag">Free with coins</span>
+            </span>
+          )}
+        </div>
+
+        {savings > 0 && (
+          <div className="tt-card-savings-row">
+            <span className="tt-card-strike">
+              ₹{reward.originalPrice.toLocaleString("en-IN")}
+            </span>
+            <span className="tt-card-savings">
+              ₹{savings.toLocaleString("en-IN")} OFF
+            </span>
+          </div>
+        )}
+
+        {locked && (
+          <div className="tt-card-lock">
+            <div className="tt-card-lock-text">
+              <span className="tt-card-lock-levels">{levels}</span>
+              <span> levels → unlocked</span>
+            </div>
+            <div className="tt-card-lock-bar">
+              <motion.div
+                className="tt-card-lock-fill"
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </motion.button>
+  );
+}

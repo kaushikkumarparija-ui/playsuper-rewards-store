@@ -1,0 +1,298 @@
+import { useMemo } from "react";
+import { Slider } from "@/components/ui/slider";
+import { useEconomy } from "@/context/EconomyContext";
+import { RARITY_ORDER, RARITY_LABEL, RARITY_ACCENT_CONSOLE } from "@/data/catalogue";
+import { Activity, Coins, TrendingDown, ShieldAlert, RefreshCw } from "lucide-react";
+
+function guardrailState(avgPrice) {
+  if (avgPrice < 250) return "red";
+  if (avgPrice < 350) return "amber";
+  return "green";
+}
+
+function iapCannibalisation(avgPrice) {
+  const raw = Math.max(0, (500 - avgPrice) / 500);
+  return Math.min(48, Math.round(raw * 60));
+}
+
+export function StudioConsole() {
+  const { state, dispatch } = useEconomy();
+
+  const derived = useMemo(() => {
+    const rarityValues = RARITY_ORDER.map((r) => state.rarityPrices[r]);
+    const avgPrice =
+      rarityValues.reduce((a, b) => a + b, 0) / rarityValues.length;
+    const dau = 42000;
+    const ordersPerDauPerDay = 6.8;
+    const coinsEmittedPerDay = Math.round(
+      dau * ordersPerDauPerDay * state.coinsPerLevel * state.conversionRate * 1.4
+    );
+    const coinsSpentPerDay = Math.round(
+      coinsEmittedPerDay * (0.62 - (avgPrice - 400) / 4000)
+    );
+    const sinkPct = Math.max(
+      0,
+      Math.min(100, Math.round((coinsSpentPerDay / coinsEmittedPerDay) * 100))
+    );
+    const brandFundedValuePerDay = Math.round(
+      state.rewards
+        .filter((r) => r.funder === "emerging")
+        .reduce((sum, r) => sum + r.originalPrice, 0) *
+        12 *
+        (400 / avgPrice)
+    );
+    const iap = iapCannibalisation(avgPrice);
+    return {
+      avgPrice,
+      coinsEmittedPerDay,
+      sinkPct,
+      brandFundedValuePerDay,
+      iap,
+    };
+  }, [state.rarityPrices, state.coinsPerLevel, state.conversionRate, state.rewards]);
+
+  const guardrail = guardrailState(derived.avgPrice);
+
+  const guardrails = [
+    {
+      id: "iap-canni",
+      label: "IAP cannibalisation",
+      value: `${derived.iap}%`,
+      hint:
+        derived.iap < 15
+          ? "Healthy. Coins are augmenting, not replacing, IAP."
+          : derived.iap < 30
+          ? "Watch it. A few rarity tiers are priced softly."
+          : "Coins are displacing paid gems. Raise rarity prices.",
+      status: derived.iap < 15 ? "green" : derived.iap < 30 ? "amber" : "red",
+    },
+    {
+      id: "avg-rarity",
+      label: "Average rarity coin price",
+      value: Math.round(derived.avgPrice).toString(),
+      hint:
+        guardrail === "green"
+          ? "Balanced against the coin firehose."
+          : guardrail === "amber"
+          ? "Getting cheap. Free-with-coins is dominating."
+          : "Too cheap. The store will empty itself.",
+      status: guardrail,
+    },
+    {
+      id: "sink-flow",
+      label: "Coin sink flow",
+      value: `${derived.sinkPct}%`,
+      hint:
+        derived.sinkPct > 40 && derived.sinkPct < 80
+          ? "Healthy drain — coins move, players spend."
+          : derived.sinkPct <= 40
+          ? "Coins piling up. Consider cheaper rare rewards."
+          : "Draining too fast. Consider a legendary reward.",
+      status: derived.sinkPct > 40 && derived.sinkPct < 80 ? "green" : "amber",
+    },
+  ];
+
+  return (
+    <aside className="tt-console" data-testid="studio-console">
+      <div className="tt-console-topbar">
+        <div>
+          <div className="tt-console-eyebrow">Studio · Economy console</div>
+          <div className="tt-console-h1">Tiffin Tycoon / Rewards</div>
+        </div>
+        <div className="tt-console-topbar-right">
+          <button
+            className="tt-console-replay"
+            onClick={() => dispatch({ type: "REPLAY_FIRST_RUN" })}
+            data-testid="replay-first-run-btn"
+            title="Rewind to the first-time-player state"
+          >
+            <RefreshCw size={12} strokeWidth={2.2} />
+            Replay first-run
+          </button>
+          <div className="tt-console-live">
+            <span className="tt-console-live-dot" /> LIVE
+          </div>
+        </div>
+      </div>
+
+      <div className="tt-console-metrics" data-testid="console-metrics">
+        <MetricCard
+          icon={<Coins size={14} />}
+          label="Coins emitted / day"
+          value={derived.coinsEmittedPerDay.toLocaleString("en-IN")}
+        />
+        <MetricCard
+          icon={<Activity size={14} />}
+          label="Coin sink"
+          value={`${derived.sinkPct}%`}
+        />
+        <MetricCard
+          icon={<ShieldAlert size={14} />}
+          label="Brand-funded value / day"
+          value={`₹${derived.brandFundedValuePerDay.toLocaleString("en-IN")}`}
+        />
+        <MetricCard
+          icon={<TrendingDown size={14} />}
+          label="IAP vs holdout"
+          value={`${derived.iap > 0 ? "-" : ""}${derived.iap}%`}
+          status={
+            derived.iap >= 30 ? "red" : derived.iap >= 15 ? "amber" : "green"
+          }
+        />
+      </div>
+
+      {/* ============ Monetary policy ============ */}
+      <div className="tt-console-section-head" data-testid="monetary-policy-head">
+        <div className="tt-console-section-eyebrow">Monetary policy</div>
+        <div className="tt-console-section-title">
+          The dials that price the coin
+        </div>
+        <div className="tt-console-section-sub">
+          You are effectively running a central bank for your own currency.
+          Ratios below feed straight into the store on the left.
+        </div>
+      </div>
+
+      <div className="tt-console-panels">
+        <section className="tt-console-panel">
+          <div className="tt-console-panel-title">Rarity coin prices</div>
+          <div className="tt-console-panel-sub">
+            Intrinsic override — the coin toll on every card of that tier.
+          </div>
+
+          <div className="tt-console-rarity-grid">
+            {RARITY_ORDER.map((r) => (
+              <div key={r} className="tt-rarity-row" data-testid={`rarity-row-${r}`}>
+                <div className="tt-rarity-label">
+                  <span
+                    className="tt-rarity-swatch"
+                    style={{ background: RARITY_ACCENT_CONSOLE[r] }}
+                  />
+                  {RARITY_LABEL[r]}
+                </div>
+                <div className="tt-rarity-slider">
+                  <Slider
+                    value={[state.rarityPrices[r]]}
+                    min={40}
+                    max={1600}
+                    step={10}
+                    onValueChange={(v) =>
+                      dispatch({
+                        type: "SET_RARITY_PRICE",
+                        rarity: r,
+                        value: v[0],
+                      })
+                    }
+                    data-testid={`rarity-slider-${r}`}
+                  />
+                </div>
+                <div className="tt-rarity-value" data-testid={`rarity-value-${r}`}>
+                  {state.rarityPrices[r]} <span>🪙</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="tt-console-panel">
+          <div className="tt-console-panel-title">Emission & expiry</div>
+          <div className="tt-console-panel-sub">
+            How fast coins enter the system, and how long they stick around.
+          </div>
+
+          <SliderRow
+            testId="conversion-slider"
+            label="Conversion rate (game → coins)"
+            value={state.conversionRate}
+            min={0.05}
+            max={0.5}
+            step={0.01}
+            format={(v) => v.toFixed(2)}
+            onChange={(v) => dispatch({ type: "SET_CONVERSION", value: v })}
+          />
+          <SliderRow
+            testId="coins-per-level-slider"
+            label="Coins emitted per level"
+            value={state.coinsPerLevel}
+            min={10}
+            max={200}
+            step={5}
+            format={(v) => `${v}`}
+            onChange={(v) => dispatch({ type: "SET_COINS_PER_LEVEL", value: v })}
+          />
+          <SliderRow
+            testId="expiry-slider"
+            label="Coin expiry window"
+            value={state.coinExpiryDays}
+            min={7}
+            max={180}
+            step={1}
+            format={(v) => `${v} days`}
+            onChange={(v) => dispatch({ type: "SET_EXPIRY", value: v })}
+          />
+        </section>
+      </div>
+
+      {/* ============ Guardrails ============ */}
+      <div className="tt-console-section-head">
+        <div className="tt-console-section-eyebrow">Guardrails</div>
+        <div className="tt-console-section-title">Where policy starts to bite</div>
+        <div className="tt-console-section-sub">
+          Green means the model is stable. Red means coins are displacing paid gems.
+        </div>
+      </div>
+
+      <div className="tt-console-guardrails" data-testid="guardrails">
+        {guardrails.map((g) => (
+          <div
+            key={g.id}
+            className={`tt-guardrail tt-guardrail-${g.status}`}
+            data-testid={`guardrail-${g.id}`}
+            data-status={g.status}
+          >
+            <div className="tt-guardrail-status">
+              <span className={`tt-guardrail-pip tt-guardrail-pip-${g.status}`} />
+              {g.status.toUpperCase()}
+            </div>
+            <div className="tt-guardrail-label">{g.label}</div>
+            <div className="tt-guardrail-value">{g.value}</div>
+            <div className="tt-guardrail-hint">{g.hint}</div>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+function MetricCard({ icon, label, value, status }) {
+  return (
+    <div
+      className={`tt-metric ${status ? `tt-metric-${status}` : ""}`}
+      data-testid={`metric-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+    >
+      <div className="tt-metric-label">
+        <span className="tt-metric-icon">{icon}</span>
+        {label}
+      </div>
+      <div className="tt-metric-value">{value}</div>
+    </div>
+  );
+}
+
+function SliderRow({ label, value, min, max, step, format, onChange, testId }) {
+  return (
+    <div className="tt-slider-row" data-testid={testId}>
+      <div className="tt-slider-label">{label}</div>
+      <div className="tt-slider-slider">
+        <Slider
+          value={[value]}
+          min={min}
+          max={max}
+          step={step}
+          onValueChange={(v) => onChange(v[0])}
+        />
+      </div>
+      <div className="tt-slider-value">{format(value)}</div>
+    </div>
+  );
+}
