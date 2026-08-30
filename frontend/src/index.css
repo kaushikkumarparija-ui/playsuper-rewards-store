@@ -4731,3 +4731,77 @@ body[data-mode="studio"] [data-testid="why-backdrop"] { display: none !important
 
 /* Fallback for engines without :has() — cards carry a locked marker. */
 .tt-card[data-shelf="keep"] .tt-card-brand { margin-left: 34px; }
+
+/* =====================================================================
+   STUDIO CONSOLE ON MOBILE
+   .tt-right is hidden on mobile, which is right for PlayerNotes (they
+   move into the WHY sheet) but wrong for the Studio console — it left
+   Studio mode rendering the identical store, so switching modes appeared
+   to do nothing. Bring the console back, below the phone.
+   ===================================================================== */
+@media (max-width: 767px) {
+    body[data-mode="studio"] .tt-right {
+        display: block;
+        margin-top: 18px;
+    }
+
+    /* Make the switch legible: name the surface you just landed on. */
+    body[data-mode="studio"] .tt-right::before {
+        content: "Studio · economy console";
+        display: block;
+        margin: 0 4px 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--phone-accent, #7C3AED);
+        color: #fff;
+        font-family: var(--phone-body-font, "Poppins", sans-serif);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .02em;
+    }
+
+    /* The phone shrinks so both surfaces are reachable without a long
+       scroll — the coupling between them is the point of this mode. */
+    body[data-mode="studio"] .tt-left {
+        max-width: 300px;
+        margin: 0 auto;
+    }
+
+    /* Console internals: dense tables need to scroll rather than overflow. */
+    body[data-mode="studio"] .tt-console { padding: 12px; }
+    body[data-mode="studio"] .tt-console-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    body[data-mode="studio"] .tt-console-panels { grid-template-columns: 1fr; }
+    body[data-mode="studio"] .tt-console table { min-width: 420px; }
+    body[data-mode="studio"] .tablescroll,
+    body[data-mode="studio"] .tt-console-tablewrap { overflow-x: auto; }
+}
+
+/* In Studio mode the console is the primary surface and the phone is the
+   preview you watch react — so on mobile the console comes FIRST. Landing
+   on the console rather than the same storefront is what makes the mode
+   switch legible; before this, Studio and Player looked identical until
+   you scrolled. */
+@media (max-width: 767px) {
+    body[data-mode="studio"] .tt-main { display: flex; flex-direction: column; }
+    body[data-mode="studio"] .tt-right { order: -1; margin-top: 0; }
+    body[data-mode="studio"] .tt-left  { order: 1; margin-top: 18px; }
+
+    /* Label the phone as the preview, so its role in Studio mode is clear. */
+    body[data-mode="studio"] .tt-left::before {
+        content: "Live preview · changes as you tune";
+        display: block;
+        margin: 0 0 8px;
+        text-align: center;
+        font-family: var(--phone-body-font, "Poppins", sans-serif);
+        font-size: 11px;
+        color: var(--phone-text-dim, #6B7280);
+    }
+
+    /* The goal bar is player UI. It has no business floating over the
+       console — same reasoning as the WHY button. */
+    body[data-mode="studio"] .tt-goalbar { display: none !important; }
+}
