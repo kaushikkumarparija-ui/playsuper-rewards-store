@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { EconomyProvider, useEconomy } from "@/context/EconomyContext";
 import { PhoneFrame } from "./PhoneFrame";
 import { PlayerNotes } from "./PlayerNotes";
@@ -6,6 +6,16 @@ import { StudioConsole } from "./StudioConsole";
 
 function Shell({ mode, setMode }) {
   const { state, dispatch } = useEconomy();
+
+  // Mirror the skin onto <body>. The goal bar, the WHY button and the Explain
+  // cards are portalled straight into document.body, so they sit OUTSIDE
+  // .tt-root and every `[data-skin="..."] .tt-x` rule silently fails to match
+  // — leaving them rendering the cyberpunk defaults on a light skin.
+  useEffect(() => {
+    document.body.setAttribute("data-skin", state.gameSkin);
+    return () => document.body.removeAttribute("data-skin");
+  }, [state.gameSkin]);
+
   return (
     <div
       className={`tt-root tt-mode-${mode}`}

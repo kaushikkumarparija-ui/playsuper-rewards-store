@@ -4596,3 +4596,95 @@ body {
     clip-path: var(--clip-sm, none);
     border-radius: 0;
 }
+
+/* Portalled surfaces (goal bar, WHY button, Explain cards) render into
+   <body>, outside .tt-phone-screen, so the earlier token remap never reached
+   them — leaving near-white --text on a now-white background. Same remap,
+   same light-skins-only scoping to avoid Neo-Tiffin's circular reference. */
+body[data-skin="playsuper"],
+body[data-skin="carromclub"],
+body[data-skin="sugarrush"] {
+    --text: var(--phone-text);
+    --text-dim: var(--phone-text-dim);
+    --text-mute: var(--phone-text-mute);
+    --cyan: var(--phone-accent);
+    --magenta: var(--phone-accent-2, var(--phone-accent));
+    --volt: var(--phone-coin);
+    --void: var(--phone-bg);
+    --deep: var(--phone-surface);
+}
+
+/* =====================================================================
+   MOBILE SHEET + GOAL BAR CORRECTIONS
+   ===================================================================== */
+@media (max-width: 767px) {
+
+    /* The sheet was position:absolute inside a container that, without the
+       phone frame, is as tall as the whole document — so it rendered ~2700px
+       down and tapping a product jumped the page to the bottom. On mobile it
+       must be pinned to the VIEWPORT, which is what a bottom sheet means. */
+    .tt-sheet {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        top: auto;
+        max-height: 88vh;
+        border-radius: 20px 20px 0 0;
+        clip-path: none;
+        z-index: 60;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    /* Backdrop must cover the viewport too, or it scrolls away from the sheet. */
+    .tt-sheet-backdrop, .tt-sheet-scrim {
+        position: fixed; inset: 0; z-index: 55;
+    }
+
+    /* Drag handle — signals "swipe me down", which is the gesture people try. */
+    .tt-sheet::before {
+        content: "";
+        position: sticky; top: 8px;
+        display: block; width: 40px; height: 4px;
+        margin: 8px auto 4px;
+        border-radius: 999px;
+        background: var(--phone-text-mute, #9CA3AF);
+        opacity: .5;
+        flex: none;
+    }
+
+    /* The goal bar sat over the last shelf. Reserve room for it so the final
+       card is always reachable. */
+    .tt-store-scroll, .tt-store-body, .tt-phone-screen {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    /* And it must get out of the way when a sheet is open, rather than
+       floating on top of the checkout. */
+    body:has(.tt-sheet) .tt-goalbar,
+    body:has(.tt-sheet) .tt-why-fab { display: none; }
+
+    /* Keep the WHY button clear of the goal bar instead of overlapping it. */
+    .tt-why-fab {
+        bottom: calc(84px + env(safe-area-inset-bottom));
+        z-index: 16;
+    }
+}
+
+/* A `filter` on an ancestor creates a containing block for position:fixed
+   descendants, so the bottom sheet was being positioned against the phone
+   wrapper instead of the viewport — landing ~2800px down the page. On mobile
+   the bezel shadow is not wanted anyway. (box-shadow would be safe here;
+   filter/drop-shadow is not.) */
+@media (max-width: 767px) {
+    /* Must match the per-skin selector's specificity — those set the
+       drop-shadow with !important, so a bare .tt-phone-outer rule loses. */
+    [data-skin] .tt-phone-outer,
+    .tt-phone-outer { filter: none !important; }
+}
+
+/* Rarity pill on the sheet hero still read the cyberpunk cyan token. */
+[data-skin="playsuper"] .tt-sheet-rarity-pill,
+[data-skin="carromclub"] .tt-sheet-rarity-pill,
+[data-skin="sugarrush"] .tt-sheet-rarity-pill {
+    background: rgba(255,255,255,.92);
+    color: #111827 !important;
+    border-radius: 6px;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import { useEconomy, DISCOVERY_HERO_ID, GAME_BY_ID } from "@/context/EconomyContext";
 import { RARITY_LABEL, RARITY_ORDER, RARITY_ACCENT_STORE } from "@/data/catalogue";
 import {
@@ -100,7 +101,12 @@ export function RewardSheet({ reward, onClose }) {
     } catch {}
   };
 
-  return (
+  // Portalled to <body>, the same way the goal bar is. Inside the phone
+  // wrapper the sheet is position:fixed but still resolves against an
+  // ancestor containing block, so on mobile it laid out ~2700px down the
+  // page and tapping a product jumped to the bottom. As a direct child of
+  // body it pins to the viewport, which is what a bottom sheet must do.
+  return createPortal(
     <AnimatePresence>
       {reward && (
         <>
@@ -116,10 +122,15 @@ export function RewardSheet({ reward, onClose }) {
             className="tt-sheet"
             data-testid="reward-sheet"
             data-step={step}
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            /* Fade rather than slide. Inside a portal AnimatePresence did not
+               reliably run the enter animation, which left a y:100% transform
+               stranding the sheet a full screen-height below the viewport.
+               Opacity cannot strand it: worst case it appears instantly, in
+               the right place. Correctness over the nicer transition. */
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             drag="y"
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={0.25}
@@ -436,6 +447,7 @@ export function RewardSheet({ reward, onClose }) {
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
