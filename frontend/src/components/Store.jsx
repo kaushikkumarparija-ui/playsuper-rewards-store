@@ -293,7 +293,7 @@ function WalletBreakdownSheet({ open, onClose }) {
 }
 
 /* Store shell */
-export function Store({ onContinuePlaying }) {
+export function Store({ onContinuePlaying, onOpenStudio }) {
   const { state, dispatch } = useEconomy();
   const [openReward, setOpenReward] = useState(null);
   const [whyOpen, setWhyOpen] = useState(false);
@@ -434,7 +434,16 @@ export function Store({ onContinuePlaying }) {
               >
                 <div className="tt-sheet-drag-handle" aria-hidden />
                 <div className="tt-why-sheet-inner">
-                  <PlayerNotes />
+                  {/* onOpenStudio was never passed here, so card 06's button
+                      had onClick={undefined} and genuinely did nothing on
+                      mobile. Close the sheet too — otherwise the mode would
+                      change invisibly behind it. */}
+                  <PlayerNotes
+                    onOpenStudio={() => {
+                      setWhyOpen(false);
+                      onOpenStudio?.();
+                    }}
+                  />
                 </div>
               </motion.div>
             </>

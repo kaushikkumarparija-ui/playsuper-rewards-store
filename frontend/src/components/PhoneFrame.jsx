@@ -5,7 +5,7 @@ import { Store } from "./Store";
 import { DiscoveryCard } from "./DiscoveryCard";
 import { useEconomy } from "@/context/EconomyContext";
 
-function PhoneInner() {
+function PhoneInner({ onOpenStudio }) {
   const { state } = useEconomy();
   const [view, setView] = useState("store");
 
@@ -53,7 +53,7 @@ function PhoneInner() {
       {view === "game" ? (
         <GameStrip onOpenStore={() => setView("store")} />
       ) : (
-        <Store onContinuePlaying={goGame} />
+        <Store onContinuePlaying={goGame} onOpenStudio={onOpenStudio} />
       )}
 
       <AnimatePresence>
@@ -63,7 +63,7 @@ function PhoneInner() {
   );
 }
 
-export function PhoneFrame() {
+export function PhoneFrame({ onOpenStudio }) {
   const { state } = useEconomy();
   return (
     <div
@@ -74,7 +74,7 @@ export function PhoneFrame() {
     >
       <div className="tt-phone-bezel">
         <div className="tt-phone-notch" />
-        <PhoneInner />
+        <PhoneInner onOpenStudio={onOpenStudio} />
       </div>
       <div className="tt-phone-caption">
         <span className="tt-phone-caption-dot" />

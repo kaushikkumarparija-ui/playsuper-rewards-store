@@ -4688,3 +4688,46 @@ body[data-skin="sugarrush"] {
     color: #111827 !important;
     border-radius: 6px;
 }
+
+/* =====================================================================
+   REWARD TRACK — breathing room on mobile.
+   The balance marker crosses the rail and the milestone labels started
+   only 12px below it, so the whole band read as one crowded line. Give
+   the rail its own row, push labels clear, and stop adjacent labels
+   (Epic / Legend sit just 21px apart) from colliding.
+   ===================================================================== */
+@media (max-width: 767px) {
+    .tt-track-rail { margin-top: 14px; margin-bottom: 6px; }
+
+    .tt-milestone-label {
+        margin-top: 10px;
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: nowrap;
+        letter-spacing: 0;
+    }
+    /* Marker pill clears the rail instead of sitting on the labels. */
+    .tt-track-marker { margin-bottom: 6px; }
+
+    /* The level captions under the milestones need the same clearance. */
+    .tt-track-levels, .tt-track-costs { margin-top: 8px; }
+}
+
+/* The WHY sheet and its button belong to the player surface. They portal to
+   <body>, so they cannot see .tt-mode-* on .tt-root — hence they stayed on
+   screen after card 06 switched to Studio, hiding the very console it had
+   just sent you to. */
+body[data-mode="studio"] .tt-why-sheet,
+body[data-mode="studio"] .tt-why-fab,
+body[data-mode="studio"] [data-testid="why-backdrop"] { display: none !important; }
+
+/* The "set as goal" button is absolutely positioned top-left (8px/8px) and
+   the brand name also starts top-left, so on locked cards — the only ones
+   that render it — the target icon sat directly on top of the brand.
+   Reserve the space instead of moving the button: top-right is already
+   taken by the "New brand" badge on other cards, and a button that changes
+   corner depending on the card is worse than one that always sits left. */
+.tt-card:has(.tt-card-goalbtn) .tt-card-brand { margin-left: 34px; }
+
+/* Fallback for engines without :has() — cards carry a locked marker. */
+.tt-card[data-shelf="keep"] .tt-card-brand { margin-left: 34px; }

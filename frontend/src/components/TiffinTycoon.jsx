@@ -16,6 +16,14 @@ function Shell({ mode, setMode }) {
     return () => document.body.removeAttribute("data-skin");
   }, [state.gameSkin]);
 
+  // Mirror the mode too, for the same reason: portalled UI (the WHY sheet and
+  // its button) cannot see .tt-mode-* on .tt-root, so it had no way to get out
+  // of the way when the player switched to Studio.
+  useEffect(() => {
+    document.body.setAttribute("data-mode", mode);
+    return () => document.body.removeAttribute("data-mode");
+  }, [mode]);
+
   return (
     <div
       className={`tt-root tt-mode-${mode}`}
@@ -64,7 +72,7 @@ function Shell({ mode, setMode }) {
       </header>
 
       <main className="tt-main">
-        <div className="tt-left"><PhoneFrame /></div>
+        <div className="tt-left"><PhoneFrame onOpenStudio={() => setMode("studio")} /></div>
         <div className="tt-right">
           {mode === "player"
             ? <PlayerNotes onOpenStudio={() => setMode("studio")} />
