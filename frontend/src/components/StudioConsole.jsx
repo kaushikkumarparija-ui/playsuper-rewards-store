@@ -40,8 +40,12 @@ export function StudioConsole() {
     const avgPrice = rarityValues.reduce((a, b) => a + b, 0) / rarityValues.length;
     const dau = 42000;
     const ordersPerDauPerDay = 6.8;
+    // Ceiling per DAU is min(natural earnings, daily cap) — the cap is what
+    // turns emission from an unbounded faucet into a bounded liability.
+    const naturalPerDauPerDay = ordersPerDauPerDay * state.coinsPerLevel;
+    const cappedPerDauPerDay = Math.min(naturalPerDauPerDay, state.dailyEarnCap);
     const coinsEmittedPerDay = Math.round(
-      dau * ordersPerDauPerDay * state.coinsPerLevel * state.conversionRate * 1.4
+      dau * cappedPerDauPerDay * state.conversionRate * 1.4
     );
     const coinsSpentPerDay = Math.round(
       coinsEmittedPerDay * (0.62 - (avgPrice - 400) / 4000)
@@ -78,7 +82,7 @@ export function StudioConsole() {
       iapOffset,
       ladderStrict,
     };
-  }, [state.rarityPrices, state.coinsPerLevel, state.conversionRate, state.rewards, state.cashbackRatePer100]);
+  }, [state.rarityPrices, state.coinsPerLevel, state.conversionRate, state.rewards, state.cashbackRatePer100, state.dailyEarnCap]);
 
   const guardrail = guardrailState(derived.avgPrice);
 
@@ -346,6 +350,12 @@ export function StudioConsole() {
             min={0} max={60} step={5}
             format={(v) => `${v} coins per ₹100`}
             onChange={(v) => dispatch({ type: "SET_CASHBACK", value: v })} />
+          <SliderRow testId="daily-cap-slider"
+            label="Daily earn cap"
+            value={state.dailyEarnCap}
+            min={100} max={2000} step={50}
+            format={(v) => `${v.toLocaleString("en-IN")} 🪙 / day`}
+            onChange={(v) => dispatch({ type: "SET_DAILY_CAP", value: v })} />
         </section>
       </div>
 

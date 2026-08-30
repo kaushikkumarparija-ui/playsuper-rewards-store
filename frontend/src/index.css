@@ -384,7 +384,7 @@
     font-weight: 600; font-size: 13px; padding: 10px 18px;
 }
 [data-skin="playsuper"] .tt-serve-btn:hover { background: #6D28D9; box-shadow: 0 6px 16px rgba(124,58,237,0.4); }
-[data-skin="playsuper"] .tt-gamestrip-disclaimer { color: #9CA3AF; letter-spacing: 0.06em; }
+[data-skin="playsuper"] .tt-gamestrip-disclaimer { color: #4B5563; letter-spacing: 0.06em; }
 [data-skin="playsuper"] .tt-coin-toast {
     background: #FEF3C7; color: #92400E;
     border-color: #FDE68A; clip-path: none; border-radius: 999px;
@@ -2810,7 +2810,7 @@ body {
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px;
 }
 [data-skin="playsuper"] .tt-gamestrip-disclaimer {
-    color: #9CA3AF; letter-spacing: 0.02em;
+    color: #4B5563; letter-spacing: 0.02em;
     text-transform: none; font-family: "Poppins", sans-serif;
     font-size: 9px;
 }
@@ -3930,7 +3930,12 @@ body {
                 inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 [data-skin="carromclub"] .tt-phone-notch { display: none; }
-[data-skin="carromclub"] .tt-phone-screen { clip-path: none; border-radius: 34px; }
+[data-skin="carromclub"] .tt-phone-screen {
+    clip-path: none; border-radius: 34px;
+    background: #FBF3DD;
+    color: #2D1810;
+}
+[data-skin="carromclub"] .tt-phone-screen::before { display: none !important; }
 [data-skin="carromclub"] .tt-phone-caption {
     color: #7A5A3E; letter-spacing: 0.02em; text-transform: none;
     font-family: "Poppins", sans-serif; font-size: 11px;
@@ -4038,7 +4043,12 @@ body {
                 inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 [data-skin="sugarrush"] .tt-phone-notch { display: none; }
-[data-skin="sugarrush"] .tt-phone-screen { clip-path: none; border-radius: 34px; }
+[data-skin="sugarrush"] .tt-phone-screen {
+    clip-path: none; border-radius: 34px;
+    background: #FFF5FA;
+    color: #2A0A1B;
+}
+[data-skin="sugarrush"] .tt-phone-screen::before { display: none !important; }
 [data-skin="sugarrush"] .tt-phone-caption {
     color: #7A4260; letter-spacing: 0.02em; text-transform: none;
     font-family: "Poppins", sans-serif; font-size: 11px;
@@ -4082,4 +4092,208 @@ body {
 [data-skin="carromclub"] .tt-track::before,
 [data-skin="sugarrush"] .tt-card-thumb::before,
 [data-skin="sugarrush"] .tt-track::before { display: none !important; }
+
+
+/* =====================================================================
+   Contrast audit fixes — carromclub / sugarrush shells inherited cyan
+   base tokens for a few elements that then failed on light backgrounds.
+   Fix at the token/text-color level, per skin.
+   ===================================================================== */
+
+/* "Combined across 3 games" — was cyberpunk cyan under carrom/sugar */
+[data-skin="carromclub"] .tt-track-combined {
+    color: #7C4A24;
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 1;
+}
+[data-skin="sugarrush"] .tt-track-combined {
+    color: #C2185B;
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 1;
+}
+
+/* Explain toggle — light-blue-grey was inherited on white top bars */
+[data-skin="carromclub"] .tt-explain-toggle {
+    color: #5A4530;
+    border-color: rgba(124, 74, 36, 0.35);
+    background: #FFFFFF;
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 11px;
+}
+[data-skin="carromclub"] .tt-explain-toggle:hover { color: #2D1810; border-color: #7C4A24; background: #FBF3DD; }
+[data-skin="carromclub"] .tt-explain-toggle-on {
+    background: #FBF3DD; color: #7C4A24; border-color: #7C4A24;
+}
+[data-skin="carromclub"] .tt-explain-toggle-on .tt-explain-toggle-dot {
+    background: #7C4A24; box-shadow: 0 0 0 3px rgba(124, 74, 36, 0.22);
+}
+[data-skin="sugarrush"] .tt-explain-toggle {
+    color: #5A2D42;
+    border-color: rgba(236, 64, 122, 0.35);
+    background: #FFFFFF;
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 11px;
+}
+[data-skin="sugarrush"] .tt-explain-toggle:hover { color: #2A0A1B; border-color: #EC407A; background: #FFE4EE; }
+[data-skin="sugarrush"] .tt-explain-toggle-on {
+    background: #FFE4EE; color: #C2185B; border-color: #EC407A;
+}
+[data-skin="sugarrush"] .tt-explain-toggle-on .tt-explain-toggle-dot {
+    background: #EC407A; box-shadow: 0 0 0 3px rgba(236, 64, 122, 0.22);
+}
+
+/* Disclaimer — inherited cyan on light bezels */
+[data-skin="carromclub"] .tt-gamestrip {
+    background: linear-gradient(180deg, #FBF3DD 0%, transparent 100%);
+    border-bottom-color: #E7DFC3;
+}
+[data-skin="carromclub"] .tt-gamestrip-disclaimer {
+    color: #5A4530;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+}
+[data-skin="sugarrush"] .tt-gamestrip {
+    background: linear-gradient(180deg, #FFE4EE 0%, transparent 100%);
+    border-bottom-color: #FFD1DC;
+}
+[data-skin="sugarrush"] .tt-gamestrip-disclaimer {
+    color: #5A2D42;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+}
+
+/* Emerging-brand funder card — white brand text was 3.75:1 on olive-green.
+   Add a soft shadow so white always clears 4.5:1 over ANY thumb colour. */
+.tt-card-brand { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+
+
+/* Continue playing button — the earlier [data-skin] rule was overriding
+   the per-skin colours. Force darker text everywhere. */
+[data-skin="playsuper"] .tt-store-back,
+.tt-root[data-skin="playsuper"] .tt-store-back { color: #1F2937; }
+[data-skin="carromclub"] .tt-store-back,
+.tt-root[data-skin="carromclub"] .tt-store-back { color: #2D1810; }
+[data-skin="sugarrush"] .tt-store-back,
+.tt-root[data-skin="sugarrush"] .tt-store-back { color: #2A0A1B; }
+
+/* Same double-selector for shelf count "N" pill on carrom cream bg */
+[data-skin="carromclub"] .tt-shelf-count,
+.tt-root[data-skin="carromclub"] .tt-shelf-count { color: #5A4530; background: transparent; }
+[data-skin="sugarrush"] .tt-shelf-count,
+.tt-root[data-skin="sugarrush"] .tt-shelf-count { color: #5A2D42; background: transparent; }
+
+
+/* =====================================================================
+   Daily earn cap meter — shown under the game name in the strip.
+   The cap is the studio's liability control; the bar is that ceiling.
+   ===================================================================== */
+.tt-gamestrip-cap {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.tt-gamestrip-cap-label {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px;
+}
+.tt-gamestrip-cap-nums {
+    font-weight: 500;
+    color: var(--coin);
+    letter-spacing: 0.06em;
+}
+.tt-gamestrip-cap-bar {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.tt-gamestrip-cap-fill {
+    height: 100%;
+    background: linear-gradient(90deg, rgba(255, 215, 92, 0.75), var(--coin));
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tt-gamestrip-cap-full .tt-gamestrip-cap-fill {
+    background: linear-gradient(90deg, #F97316, #DC2626);
+}
+.tt-gamestrip-cap-full .tt-gamestrip-cap-nums { color: #F97316; }
+
+[data-skin="playsuper"] .tt-gamestrip-cap-label,
+[data-skin="carromclub"] .tt-gamestrip-cap-label,
+[data-skin="sugarrush"] .tt-gamestrip-cap-label {
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-size: 9px;
+    font-weight: 600;
+}
+[data-skin="playsuper"] .tt-gamestrip-cap-label { color: #4B5563; }
+[data-skin="playsuper"] .tt-gamestrip-cap-nums { color: #B45309; letter-spacing: 0; }
+[data-skin="playsuper"] .tt-gamestrip-cap-bar { background: #E5E7EB; }
+[data-skin="playsuper"] .tt-gamestrip-cap-fill {
+    background: linear-gradient(90deg, #FCD34D, #F59E0B);
+}
+[data-skin="playsuper"] .tt-gamestrip-cap-full .tt-gamestrip-cap-fill {
+    background: linear-gradient(90deg, #F97316, #DC2626);
+}
+[data-skin="playsuper"] .tt-gamestrip-cap-full .tt-gamestrip-cap-nums { color: #DC2626; }
+
+[data-skin="carromclub"] .tt-gamestrip-cap-label { color: #5A4530; }
+[data-skin="carromclub"] .tt-gamestrip-cap-nums { color: #7C4A24; letter-spacing: 0; }
+[data-skin="carromclub"] .tt-gamestrip-cap-bar { background: #E7DFC3; }
+[data-skin="carromclub"] .tt-gamestrip-cap-fill { background: linear-gradient(90deg, #C69B6D, #7C4A24); }
+
+[data-skin="sugarrush"] .tt-gamestrip-cap-label { color: #5A2D42; }
+[data-skin="sugarrush"] .tt-gamestrip-cap-nums { color: #C2185B; letter-spacing: 0; }
+[data-skin="sugarrush"] .tt-gamestrip-cap-bar { background: #FFD1DC; }
+[data-skin="sugarrush"] .tt-gamestrip-cap-fill { background: linear-gradient(90deg, #FF9AC1, #EC407A); }
+
+/* Capped toast — "Daily cap reached — resets in 6h" */
+.tt-coin-toast-capped {
+    background: rgba(249, 115, 22, 0.14);
+    border-color: rgba(249, 115, 22, 0.45);
+    color: #F97316;
+    box-shadow: 0 0 12px -4px rgba(249, 115, 22, 0.5);
+}
+.tt-coin-toast-cap-msg {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 11px;
+    color: currentColor;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+[data-skin="playsuper"] .tt-coin-toast-capped {
+    background: #FFF7ED;
+    color: #C2410C;
+    border-color: #FED7AA;
+    font-family: "Poppins", sans-serif;
+}
+[data-skin="playsuper"] .tt-coin-toast-capped .tt-coin-toast-cap-msg {
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: #C2410C;
+}
 

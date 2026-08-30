@@ -293,7 +293,19 @@ export function Store() {
   return (
     <div className="tt-store" data-testid="store" data-phase={state.discoveryPhase}>
       <div className="tt-store-header">
-        <button className="tt-store-back" data-testid="continue-playing-btn">
+        <button
+          className="tt-store-back"
+          data-testid="continue-playing-btn"
+          onClick={() => {
+            // The game strip is always visible above the store, so
+            // "Continue playing" scrolls the store back to top and
+            // reveals the strip's Serve button above the fold.
+            const store = document.querySelector(".tt-store");
+            if (store) store.scrollTo({ top: 0, behavior: "smooth" });
+            const btn = document.querySelector('[data-testid="serve-order-btn"]');
+            if (btn) btn.focus({ preventScroll: true });
+          }}
+        >
           <ChevronLeft size={16} strokeWidth={2.2} />
           Continue playing
           <ExplainDot id="continue-playing" />

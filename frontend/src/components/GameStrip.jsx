@@ -19,25 +19,37 @@ export function GameStrip() {
     : null;
   const goalLevels = goalReward ? levelsToUnlock(goalReward) : 0;
 
+  const earnedToday = state.earnedTodayByGame[state.activeGame] || 0;
+  const capped = earnedToday >= state.dailyEarnCap;
+  const capPct = Math.min(100, Math.round((earnedToday / state.dailyEarnCap) * 100));
+
   const serve = () => {
     const suppressToast = state.discoveryPhase === "gate";
     dispatch({ type: "SERVE_ORDER" });
     if (suppressToast) return;
+    // When capped, the level still plays but no coins are minted — show
+    // the "cap reached" message instead of a coin toast.
     const id = Date.now() + Math.random();
-    // Cap the stack at three toasts — a reviewer mashing Serve should never
-    // see a tower of coin pills climb past the notch. Oldest drops first.
     const MAX_TOASTS = 3;
     setToasts((t) => [
       ...t,
-      {
-        id,
-        amount: state.coinsPerLevel,
-        gameId: state.activeGame,
-        gameShort: activeGameMeta?.short || "TT",
-        gameName: activeGameMeta?.name || "Tiffin Tycoon",
-      },
+      capped
+        ? {
+            id,
+            capped: true,
+            gameId: state.activeGame,
+            gameShort: activeGameMeta?.short || "TT",
+            gameName: activeGameMeta?.name || "Tiffin Tycoon",
+          }
+        : {
+            id,
+            amount: state.coinsPerLevel,
+            gameId: state.activeGame,
+            gameShort: activeGameMeta?.short || "TT",
+            gameName: activeGameMeta?.name || "Tiffin Tycoon",
+          },
     ].slice(-MAX_TOASTS));
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 1300);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 1600);
   };
 
   return (
@@ -83,6 +95,20 @@ export function GameStrip() {
           <div className="tt-gamestrip-level" data-testid="game-level">
             {state.ordersServed} {activeGameMeta?.noun || "orders"} served
           </div>
+          <div
+            className={`tt-gamestrip-cap ${capped ? "tt-gamestrip-cap-full" : ""}`}
+            data-testid="daily-earn-meter"
+          >
+            <div className="tt-gamestrip-cap-label">
+              Daily earn <span className="tt-gamestrip-cap-nums">{earnedToday} / {state.dailyEarnCap}</span>
+            </div>
+            <div className="tt-gamestrip-cap-bar" aria-hidden>
+              <div
+                className="tt-gamestrip-cap-fill"
+                style={{ width: `${capPct}%` }}
+              />
+            </div>
+          </div>
           {goalReward && (
             <div className="tt-gamestrip-goal" data-testid="gamestrip-goal">
               <Target size={10} strokeWidth={2.4} />
@@ -109,20 +135,33 @@ export function GameStrip() {
           {toasts.map((t) => (
             <motion.div
               key={t.id}
-              className="tt-coin-toast"
-              data-testid="coin-toast"
+              className={`tt-coin-toast ${t.capped ? "tt-coin-toast-capped" : ""}`}
+              data-testid={t.capped ? "cap-toast" : "coin-toast"}
               initial={{ opacity: 0, y: 8, scale: 0.9 }}
               animate={{ opacity: 1, y: -20, scale: 1 }}
               exit={{ opacity: 0, y: -38 }}
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             >
-              <span className={`tt-coin-toast-badge tt-wallet-badge-${t.gameId}`}>
-                {t.gameShort}
-              </span>
-              <span className="tt-coin-toast-amt">+{t.amount}</span>
-              <span className="tt-coin-toast-icon">🪙</span>
-              <span className="tt-coin-toast-arrow" aria-hidden>→</span>
-              <span className="tt-coin-toast-game">{t.gameName}</span>
+              {t.capped ? (
+                <>
+                  <span className={`tt-coin-toast-badge tt-wallet-badge-${t.gameId}`}>
+                    {t.gameShort}
+                  </span>
+                  <span className="tt-coin-toast-cap-msg">
+                    Daily cap reached — resets in {state.capResetHours}h
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className={`tt-coin-toast-badge tt-wallet-badge-${t.gameId}`}>
+                    {t.gameShort}
+                  </span>
+                  <span className="tt-coin-toast-amt">+{t.amount}</span>
+                  <span className="tt-coin-toast-icon">🪙</span>
+                  <span className="tt-coin-toast-arrow" aria-hidden>→</span>
+                  <span className="tt-coin-toast-game">{t.gameName}</span>
+                </>
+              )}
             </motion.div>
           ))}
         </AnimatePresence>

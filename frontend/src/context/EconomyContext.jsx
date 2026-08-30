@@ -33,6 +33,13 @@ const initialState = {
   transactionSinkPct: 8,    // % of spent coins destroyed rather than recycled
   statusTiers: STATUS_TIERS,
 
+  // Daily earn cap — the studio's liability control. Uncapped emission
+  // would mean unbounded coin liability; the cap is what turns coins from
+  // a promise into a bounded obligation.
+  dailyEarnCap: 600,
+  earnedTodayByGame: { tiffintycoon: 0, carromclub: 0, sugarrush: 0 },
+  capResetHours: 6, // visual only — how long until the reset message says "resets"
+
   discoveryPhase: "done",
   rarityFilter: null,
   playerGoal: null,
@@ -103,7 +110,11 @@ function reducer(state, action) {
       const tierIdx = currentTierIndex(state.ordersServed, state.statusTiers);
       const mult = state.statusTiers[tierIdx].multiplier;
       const emit = state.emissionByGame[state.activeGame];
-      const earned = Math.round(emit * mult);
+      const rawEarn = Math.round(emit * mult);
+      // Daily cap gate — level still plays, but coins are 0 once capped.
+      const earnedSoFar = state.earnedTodayByGame[state.activeGame] || 0;
+      const remaining = Math.max(0, state.dailyEarnCap - earnedSoFar);
+      const earned = Math.min(rawEarn, remaining);
       const nextPhase =
         state.discoveryPhase === "gate" ? "primed" : state.discoveryPhase;
       return {
@@ -111,6 +122,10 @@ function reducer(state, action) {
         balances: {
           ...state.balances,
           [state.activeGame]: state.balances[state.activeGame] + earned,
+        },
+        earnedTodayByGame: {
+          ...state.earnedTodayByGame,
+          [state.activeGame]: earnedSoFar + earned,
         },
         level: state.level + 1,
         ordersServed: state.ordersServed + 1,
@@ -219,6 +234,12 @@ function reducer(state, action) {
     case "SET_CASHBACK": return { ...state, cashbackRatePer100: action.value };
     case "SET_MIN_REDEMPTION": return { ...state, minRedemption: action.value };
     case "SET_SINK_PCT": return { ...state, transactionSinkPct: action.value };
+    case "SET_DAILY_CAP": return { ...state, dailyEarnCap: action.value };
+    case "RESET_DAILY_EARN":
+      return {
+        ...state,
+        earnedTodayByGame: { tiffintycoon: 0, carromclub: 0, sugarrush: 0 },
+      };
     case "SET_GAME_SKIN": return { ...state, gameSkin: action.skin };
 
     case "SET_ACTIVE_GAME": {

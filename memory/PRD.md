@@ -22,6 +22,9 @@ Frontend-only React prototype of an in-game rewards store + a studio-side consol
 10. **Full skin shells** — PlaySuper (default), Carrom Club (cream/walnut), Sugar Rush (bubblegum/candy-pink) all skin the top bar, page background, phone bezel and notes column. Neo-Tiffin (cyberpunk) remains the base/stress-test.
 11. **Serve toast attribution** — toast now shows `[TT badge] +50 🪙 → Tiffin Tycoon`. Badge colour matches the wallet-row-badge for that game. When the wallet is open during a serve, the relevant row's coin count animates (scale-pop from coin-gold back to inherit).
 12. **Reviewer copy pass** — no leftover "Neo-Mumbai" / "SIM_LOOP" / cyberpunk strings under PlaySuper. Processing screen now says "Secure checkout · PlaySuper rails". Address is a plain Mumbai address. GameStrip disclaimer reads "Simulated gameplay · stands in for host game".
+13. **"Continue playing" button** — now scrolls `.tt-store` to top and focuses the Serve button; was a no-op.
+14. **Text contrast audit** — swept all four skins; fixed `.tt-track-combined` on sugarrush (was cyan on pink 1.43:1), `.tt-gamestrip-disclaimer` on PlaySuper (was 2.35:1), `.tt-store-back` globally dimmed by an earlier `[data-skin]` rule, `.tt-explain-toggle` inherited light-blue-grey on carrom/sugar top bars. All primary text now clears 4.5:1.
+15. **Daily earn cap** — new state `dailyEarnCap` (default 600) + `earnedTodayByGame`; `SERVE_ORDER` clamps earned coins to remaining cap; capped serves fire an amber "Daily cap reached — resets in 6h" toast; meter in the game strip shows "Daily earn N / cap" with bar; console slider `daily-cap-slider` (100–2000 step 50); `coinsEmittedPerDay` maths now uses `min(natural, cap)` as its ceiling.
 
 ### 🟠 Known defects (with file:line)
 - `RewardSheet.jsx:31` — `useEffect` missing-dependency warning on `reward`. Lint only, no runtime impact. Skipped per your earlier instruction.
