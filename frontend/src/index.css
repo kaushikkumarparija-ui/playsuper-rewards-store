@@ -4506,3 +4506,54 @@ body {
     color: var(--phone-text);
     font-weight: 600;
 }
+
+/* =====================================================================
+   SKIN TOKEN REMAP — fixes invisible text on the light skins.
+
+   Many phone components were authored before skinning existed and still
+   read the global cyberpunk tokens (--text, --cyan, --magenta ...). Those
+   resolve to near-white / neon, which is invisible on the light skins —
+   e.g. the first-run teaser under "Rewards market" reads only on
+   Neo-Tiffin. Per-skin selector patches fixed some components and missed
+   others; remapping the tokens at the phone boundary fixes the whole class
+   at once, including any component nobody has noticed yet.
+
+   Scoped to the LIGHT skins only. Neo-Tiffin is deliberately excluded:
+   it defines --phone-text: var(--text), so remapping --text onto it would
+   create a circular custom-property reference and blank the skin.
+
+   Low specificity on purpose — existing per-skin overrides still win.
+   ===================================================================== */
+[data-skin="playsuper"] .tt-phone-screen,
+[data-skin="carromclub"] .tt-phone-screen,
+[data-skin="sugarrush"] .tt-phone-screen {
+    --text: var(--phone-text);
+    --text-dim: var(--phone-text-dim);
+    --text-mute: var(--phone-text-mute);
+    --cyan: var(--phone-accent);
+    --magenta: var(--phone-accent-2, var(--phone-accent));
+    --volt: var(--phone-coin);
+    --void: var(--phone-bg);
+    --deep: var(--phone-surface);
+}
+
+/* The first-run teaser hardcoded a cyan tint, so the token remap above
+   cannot reach it. Derive it from the skin accent instead. */
+/* Same reason as the eyebrow: explicit per-skin values, not color-mix(). */
+[data-skin="playsuper"] .tt-store-teaser-dashed  { border-color: rgba(124,58,237,.34); background: rgba(124,58,237,.05); }
+[data-skin="carromclub"] .tt-store-teaser-dashed { border-color: rgba(124,74,36,.34);  background: rgba(124,74,36,.05); }
+[data-skin="sugarrush"] .tt-store-teaser-dashed  { border-color: rgba(236,64,122,.34); background: rgba(236,64,122,.05); }
+[data-skin="neotiffin"] .tt-store-teaser-dashed  { border-color: rgba(0,229,255,.4);   background: rgba(0,229,255,.04); }
+/* This 10px uppercase label needs 4.5:1, but --phone-accent is a brand hue
+   picked for fills: Sugar Rush's pink lands at 3.53:1 on its near-white
+   screen. Set an explicit readable tone per skin rather than deriving one —
+   color-mix() silently computes to an invalid value through these nested
+   var() chains and falls back to black, which is invisible on Neo-Tiffin. */
+[data-skin="playsuper"] .tt-store-teaser-eyebrow  { color: #5B21B6; }
+[data-skin="carromclub"] .tt-store-teaser-eyebrow { color: #6B3F1E; }
+[data-skin="sugarrush"] .tt-store-teaser-eyebrow  { color: #B02359; }
+[data-skin="neotiffin"] .tt-store-teaser-eyebrow  { color: var(--cyan); }
+[data-skin] .tt-store-teaser-copy {
+    color: var(--phone-text);
+    font-family: var(--phone-display-font, "Orbitron", sans-serif);
+}
