@@ -6,6 +6,7 @@ import {
   X, Check, ChevronRight, MapPin, Smartphone, CreditCard,
   Copy, Truck, Loader2, ShieldCheck,
 } from "lucide-react";
+import { ExplainDot } from "./ExplainDot";
 
 // Mock voucher code generator for digital rewards.
 function makeVoucherCode(brandSlug) {
@@ -21,7 +22,8 @@ function deliveryEta() {
 }
 
 export function RewardSheet({ reward, onClose }) {
-  const { state, dispatch, coinPriceFor, isAffordable, levelsToCoins } = useEconomy();
+  const { state, dispatch, coinPriceFor, isAffordable, levelsToCoins,
+          cashDueFor, coverageFor, coverageCapFor } = useEconomy();
 
   // step: detail → checkout → processing → confirmed
   const [step, setStep] = useState("detail");
@@ -42,8 +44,11 @@ export function RewardSheet({ reward, onClose }) {
   const isPhysical = reward?.type === "mall";
   const isOnTheHouse =
     reward && state.discoveryPhase === "revealed" && reward.id === DISCOVERY_HERO_ID;
-  const cashDue = isOnTheHouse ? 0 : reward?.cashPrice ?? 0;
-  const savings = reward ? Math.max(0, reward.originalPrice - reward.cashPrice) : 0;
+  const cashDue = isOnTheHouse ? 0 : reward ? cashDueFor(reward) : 0;
+  const savings = reward ? Math.max(0, reward.originalPrice - cashDue) : 0;
+  // How much of retail the coins end up funding, after the studio's ceiling.
+  const coverage = reward ? coverageFor(reward) : 0;
+  const coverageCap = reward ? coverageCapFor(reward) : 100;
   // Purchase-earn: cash paid at checkout grants bonus coins back.
   const cashbackCoins = Math.round((cashDue / 100) * state.cashbackRatePer100);
 
@@ -212,6 +217,20 @@ export function RewardSheet({ reward, onClose }) {
                     <span className="tt-sheet-line-value tt-sheet-line-coin">
                       {isOnTheHouse ? "On us" : `− ${coinCost.toLocaleString("en-IN")} 🪙`}
                     </span>
+                  </div>
+                  {/* Who actually funds this, and how far coins are allowed to go.
+                      A coin is a liability; the ceiling is what bounds it. */}
+                  <div className="tt-sheet-coverage" data-testid="coverage-line">
+                    <span className="tt-sheet-coverage-bar" aria-hidden="true">
+                      <span style={{ width: `${coverage}%` }} />
+                    </span>
+                    <span className="tt-sheet-coverage-copy">
+                      Coins cover <b>{coverage}%</b> of this reward
+                      {coverage >= 100
+                        ? ` — funded outright by ${reward.brand}`
+                        : ` · ceiling ${coverageCap}% for ${reward.rarity}`}
+                    </span>
+                    <ExplainDot id="coin-coverage" />
                   </div>
                   {savings > 0 && (
                     <div className="tt-sheet-line">

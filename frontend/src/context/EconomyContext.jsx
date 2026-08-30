@@ -14,6 +14,22 @@ export const GAMES = [
 ];
 export const GAME_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 
+// Cash a player must pay once the coverage ceiling is applied.
+// The authored cashPrice is the floor the brand offered; the ceiling can only
+// push cash UP, never down — so tightening policy never gives value away.
+export function cashDueWith(reward, maxCoinCoverage) {
+  const cap = maxCoinCoverage?.[reward.rarity] ?? 100;
+  const cashFloor = Math.round(reward.originalPrice * (1 - cap / 100));
+  return Math.max(reward.cashPrice, cashFloor);
+}
+
+// What share of retail the coins actually end up covering, after the ceiling.
+export function coverageWith(reward, maxCoinCoverage) {
+  if (!reward.originalPrice) return 0;
+  const cash = cashDueWith(reward, maxCoinCoverage);
+  return Math.round(((reward.originalPrice - cash) / reward.originalPrice) * 100);
+}
+
 const initialState = {
   // MULTI-GAME WALLET — one coin, three balances that sum into the combined pool.
   // Total = 250 preserves the previous single-game default so nothing else shifts.
@@ -27,6 +43,13 @@ const initialState = {
   conversionRate: 0.15,
   coinExpiryDays: 30,
   rarityPrices: { common: 100, rare: 250, epic: 500, legendary: 1000 },
+
+  // Max share of an item's RETAIL value that coins may cover, by rarity.
+  // A coin is a liability somebody has to fund. Letting coins cover 100% of a
+  // high-value item means giving away real margin, so the ceiling falls as
+  // value rises. The trial tier sits at 100% deliberately: emerging brands
+  // fund those outright because what they are buying is a first use, not a sale.
+  maxCoinCoverage: { common: 100, rare: 80, epic: 60, legendary: 40 },
 
   cashbackRatePer100: 20,   // coins granted per ₹100 cash spent
   minRedemption: 100,       // no redemption below this coin floor
@@ -149,7 +172,9 @@ function reducer(state, action) {
 
       const WELCOME_BONUS = 100;
       const actualCoinCost = isDiscoveryClaim ? 0 : coinCost;
-      const cashPaid = isDiscoveryClaim ? 0 : reward.cashPrice;
+      const cashPaid = isDiscoveryClaim
+        ? 0
+        : cashDueWith(reward, state.maxCoinCoverage);
       const cashback = Math.round((cashPaid / 100) * state.cashbackRatePer100);
       const sunkNow = Math.round((actualCoinCost * state.transactionSinkPct) / 100);
 
@@ -218,6 +243,14 @@ function reducer(state, action) {
       const max = upper - (idx < 3 ? MIN_GAP : 0);
       const clamped = Math.min(Math.max(action.value, min), max);
       return { ...state, rarityPrices: { ...state.rarityPrices, [action.rarity]: clamped } };
+    }
+
+    case "SET_COVERAGE": {
+      const v = Math.min(100, Math.max(0, action.value));
+      return {
+        ...state,
+        maxCoinCoverage: { ...state.maxCoinCoverage, [action.rarity]: v },
+      };
     }
 
     case "SET_CONVERSION": return { ...state, conversionRate: action.value };
@@ -304,10 +337,19 @@ export function EconomyProvider({ children }) {
     // Multi-game helpers exposed for the coin-pill breakdown + checkout split.
     const activeGameMeta = GAME_BY_ID[state.activeGame];
     const previewSpendSplit = (amount) => splitSpend(state.balances, amount).split;
+
+    // Coverage ceiling — every surface prices through these, never off
+    // reward.cashPrice directly, so the studio's policy actually binds.
+    const cashDueFor = (r) => cashDueWith(r, state.maxCoinCoverage);
+    const coverageFor = (r) => coverageWith(r, state.maxCoinCoverage);
+    const coverageCapFor = (r) => state.maxCoinCoverage[r.rarity] ?? 100;
+    const isFullyCovered = (r) => cashDueFor(r) === 0;
+
     return {
       coinPriceFor, isAffordable, levelsToUnlock, levelsToCoins,
       belowRedemptionFloor, currentTier, nextTier,
       activeGameMeta, previewSpendSplit,
+      cashDueFor, coverageFor, coverageCapFor, isFullyCovered,
     };
   }, [state]);
 

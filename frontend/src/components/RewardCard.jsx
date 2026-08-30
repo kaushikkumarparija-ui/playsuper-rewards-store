@@ -7,10 +7,11 @@ import { ExplainDot } from "./ExplainDot";
 import { ProductGlyph } from "./SkinIcons";
 
 export function RewardCard({ reward, shelf, onOpen }) {
-  const { coinPriceFor, levelsToUnlock, state, dispatch } = useEconomy();
+  const { coinPriceFor, levelsToUnlock, cashDueFor, state, dispatch } = useEconomy();
   const coinCost = coinPriceFor(reward);
   const accent = RARITY_ACCENT_STORE[reward.rarity];
-  const savings = Math.max(0, reward.originalPrice - reward.cashPrice);
+  const cashDue = cashDueFor(reward);
+  const savings = Math.max(0, reward.originalPrice - cashDue);
   const locked = shelf === "keep";
   const levels = levelsToUnlock(reward);
   const progress = Math.min(100, Math.round((state.balance / coinCost) * 100));
@@ -76,9 +77,9 @@ export function RewardCard({ reward, shelf, onOpen }) {
 
         <div className="tt-card-price-row">
           <ExplainDot id="price-format" />
-          {reward.cashPrice > 0 ? (
+          {cashDue > 0 ? (
             <span className="tt-card-price">
-              ₹{reward.cashPrice.toLocaleString("en-IN")}
+              ₹{cashDue.toLocaleString("en-IN")}
               <span className="tt-card-plus">+</span>
               <span className="tt-card-coins">
                 <CountingNumber value={coinCost} />
@@ -91,7 +92,9 @@ export function RewardCard({ reward, shelf, onOpen }) {
                 <CountingNumber value={coinCost} />
                 <span className="tt-card-coin-icon">🪙</span>
               </span>
-              <span className="tt-card-free-tag">Free with coins</span>
+              <span className="tt-card-free-tag">
+                {reward.funder === "emerging" ? "Brand-funded trial" : "Free with coins"}
+              </span>
             </span>
           )}
         </div>

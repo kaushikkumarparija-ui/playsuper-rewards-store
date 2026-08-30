@@ -90,4 +90,9 @@ export const EXPLAIN = {
     why: "PlaySuper coins can be set organisation-wide, so a studio's titles can share a single currency.",
     value: "Turns the reward store into cross-promotion: a goal seen in one game is funded by playing another, so the studio's own portfolio starts feeding itself.",
   },
+  "coin-coverage": {
+    what: "The ceiling on how much of a reward's retail value coins may cover.",
+    why: "A coin is a liability somebody has to fund. Letting coins cover 100% of a high-value item would be giving away real margin, so the ceiling falls as value rises.",
+    value: "Emerging brands fund the trial tier outright because they are buying a first use. Everything above it stays part-cash, so the economics hold.",
+  },
 };

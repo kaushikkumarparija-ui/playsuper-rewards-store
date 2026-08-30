@@ -4467,3 +4467,42 @@ body {
 .tt-card-thumb { position: relative; overflow: hidden; }
 .tt-card:hover .tt-card-glyph { transform: translate(-2px, -2px) scale(1.04); opacity: 1; }
 
+
+/* =====================================================================
+   COIN COVERAGE — who funds this reward, and how far coins may go.
+   Skin-agnostic: every colour comes from a --phone-* token so it reads
+   correctly on PlaySuper light, Neo-Tiffin dark, Carrom and Sugar Rush.
+   ===================================================================== */
+.tt-sheet-coverage {
+    position: relative;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--phone-line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.tt-sheet-coverage-bar {
+    display: block;
+    height: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--phone-text-mute) 28%, transparent);
+    overflow: hidden;
+}
+.tt-sheet-coverage-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--phone-accent), var(--phone-coin));
+    transition: width 320ms cubic-bezier(.4, 0, .2, 1);
+}
+.tt-sheet-coverage-copy {
+    font-family: var(--phone-body-font, "Poppins", sans-serif);
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--phone-text-dim);
+}
+.tt-sheet-coverage-copy b {
+    color: var(--phone-text);
+    font-weight: 600;
+}

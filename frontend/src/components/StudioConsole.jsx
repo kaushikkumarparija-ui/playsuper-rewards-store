@@ -318,6 +318,46 @@ export function StudioConsole() {
         </section>
 
         <section className="tt-console-panel">
+          <div className="tt-console-panel-title">
+            Max coin coverage
+            <ExplainDot id="coin-coverage" />
+          </div>
+          <div className="tt-console-panel-sub">
+            The ceiling on how much of a reward's retail value coins may fund.
+            Pull a tier down and cash rises on every card in it — items can drop
+            off the free shelf entirely. Trial-tier sits at 100% because emerging
+            brands fund those outright.
+          </div>
+
+          <div className="tt-console-rarity-grid">
+            {RARITY_ORDER.map((r) => (
+              <div key={r} className="tt-rarity-row" data-testid={`coverage-row-${r}`}>
+                <div className="tt-rarity-label">
+                  <span className="tt-rarity-swatch"
+                    style={{ background: RARITY_ACCENT_CONSOLE[r] }} />
+                  {RARITY_LABEL[r]}
+                </div>
+                <div className="tt-rarity-slider">
+                  <Slider
+                    value={[state.maxCoinCoverage[r]]}
+                    min={0}
+                    max={100}
+                    step={5}
+                    onValueChange={(v) =>
+                      dispatch({ type: "SET_COVERAGE", rarity: r, value: v[0] })
+                    }
+                    data-testid={`coverage-slider-${r}`}
+                  />
+                </div>
+                <div className="tt-rarity-value" data-testid={`coverage-value-${r}`}>
+                  {state.maxCoinCoverage[r]}<span>%</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="tt-console-panel">
           <div className="tt-console-panel-title">Emission & expiry</div>
           <div className="tt-console-panel-sub">
             How fast coins enter the system, and how long they stick around.

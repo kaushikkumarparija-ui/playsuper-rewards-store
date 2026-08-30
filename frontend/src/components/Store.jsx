@@ -25,9 +25,11 @@ const SHELVES = [
   { id: "keep", title: "Keep playing", subtitle: "A few levels away" },
 ];
 
-function classifyShelf(reward, isAffordable) {
+function classifyShelf(reward, isAffordable, cashDueFor) {
   if (!isAffordable(reward)) return "keep";
-  if (reward.cashPrice === 0) return "free";
+  // Priced through the coverage ceiling, not the authored cashPrice — so
+  // tightening studio policy visibly moves items off the free shelf.
+  if (cashDueFor(reward) === 0) return "free";
   return "top";
 }
 
@@ -102,7 +104,7 @@ function ExpiryRibbon() {
 
 /* Full store (default view) — track + shelves + demo replay button */
 function FullStore({ onOpen }) {
-  const { state, isAffordable, dispatch } = useEconomy();
+  const { state, isAffordable, cashDueFor, dispatch } = useEconomy();
   const [tab, setTab] = useState("mall");
 
   const shelved = useMemo(() => {
@@ -110,7 +112,7 @@ function FullStore({ onOpen }) {
     for (const r of state.rewards) {
       if (r.type !== tab) continue;
       if (state.rarityFilter && r.rarity !== state.rarityFilter) continue;
-      byShelf[classifyShelf(r, isAffordable)].push(r);
+      byShelf[classifyShelf(r, isAffordable, cashDueFor)].push(r);
     }
     for (const s of Object.keys(byShelf)) {
       byShelf[s].sort(
