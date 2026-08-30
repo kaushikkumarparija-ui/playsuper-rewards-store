@@ -8,8 +8,9 @@ import { RewardSheet } from "./RewardSheet";
 import { RewardTrack } from "./RewardTrack";
 import { GoalBar } from "./GoalBar";
 import { PlayerNotes } from "./PlayerNotes";
-import { ChevronLeft, Play, Zap, MapPin, Wallet, TimerReset, HelpCircle } from "lucide-react";
+import { ChevronLeft, Play, Zap, MapPin, Wallet, TimerReset, HelpCircle, X } from "lucide-react";
 import { ExplainDot } from "./ExplainDot";
+import { GAMES, GAME_BY_ID } from "@/context/EconomyContext";
 
 const TABS = [
   { id: "mall", label: "Mall" },
@@ -195,11 +196,87 @@ function FullStore({ onOpen }) {
   );
 }
 
+/* Wallet breakdown sheet — pooled coin, per-game contribution */
+function WalletBreakdownSheet({ open, onClose }) {
+  const { state } = useEconomy();
+  const total = state.balance;
+  const rows = GAMES.map((g) => ({
+    ...g,
+    coins: state.balances[g.id] || 0,
+    pct: total > 0 ? (state.balances[g.id] || 0) / total : 0,
+  }));
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            className="tt-sheet-backdrop"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={onClose}
+            data-testid="wallet-backdrop"
+          />
+          <motion.div
+            className="tt-sheet tt-wallet-sheet"
+            data-testid="wallet-sheet"
+            initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="tt-sheet-drag-handle" aria-hidden />
+            <button onClick={onClose} className="tt-sheet-close" data-testid="wallet-close-btn" aria-label="Close">
+              <X size={16} />
+            </button>
+            <div className="tt-wallet-head">
+              <div className="tt-wallet-eyebrow">Studio wallet · one coin, three games</div>
+              <div className="tt-wallet-title">
+                {total.toLocaleString("en-IN")} <span className="tt-wallet-coin">🪙</span>
+                <span className="tt-wallet-title-sub">combined</span>
+              </div>
+            </div>
+            <div className="tt-wallet-rows">
+              {rows.map((r) => (
+                <div key={r.id} className="tt-wallet-row" data-testid={`wallet-row-${r.id}`}>
+                  <div className="tt-wallet-row-head">
+                    <span className={`tt-wallet-row-badge tt-wallet-badge-${r.id}`}>{r.short}</span>
+                    <span className="tt-wallet-row-name">{r.name}</span>
+                    <span className="tt-wallet-row-coins">
+                      {r.coins.toLocaleString("en-IN")} <span className="tt-wallet-coin-sm">🪙</span>
+                    </span>
+                  </div>
+                  <div className="tt-wallet-row-bar" aria-hidden>
+                    <div
+                      className={`tt-wallet-row-fill tt-wallet-fill-${r.id}`}
+                      style={{ width: `${Math.round(r.pct * 100)}%` }}
+                    />
+                  </div>
+                  <div className="tt-wallet-row-share">{Math.round(r.pct * 100)}% of total</div>
+                </div>
+              ))}
+              <div className="tt-wallet-row tt-wallet-row-total" data-testid="wallet-row-total">
+                <div className="tt-wallet-row-head">
+                  <span className="tt-wallet-row-name tt-wallet-total-label">Total</span>
+                  <span className="tt-wallet-row-coins tt-wallet-total-coins">
+                    {total.toLocaleString("en-IN")} <span className="tt-wallet-coin-sm">🪙</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="tt-wallet-foot">
+              Any reward in the store spends the combined pool. Coins earned in one game fund a reward eyed from another — that is the point of the multi-game wallet.
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
 /* Store shell */
 export function Store() {
-  const { state } = useEconomy();
+  const { state, dispatch } = useEconomy();
   const [openReward, setOpenReward] = useState(null);
   const [whyOpen, setWhyOpen] = useState(false);
+  const [walletOpen, setWalletOpen] = useState(false);
 
   const showingHeroOnly = state.discoveryPhase === "revealed";
   const preDiscovery =
@@ -213,11 +290,20 @@ export function Store() {
           Continue playing
           <ExplainDot id="continue-playing" />
         </button>
-        <div className="tt-store-balance" data-testid="coin-balance-pill">
+        <button
+          type="button"
+          className="tt-store-balance tt-store-balance-btn"
+          data-testid="coin-balance-pill"
+          onClick={() => setWalletOpen(true)}
+          aria-label="Open wallet breakdown"
+        >
           <CountingNumber value={state.balance} />
           <span className="tt-store-balance-coin">🪙</span>
-        </div>
+          <ExplainDot id="multi-game-wallet" />
+        </button>
       </div>
+
+      <WalletBreakdownSheet open={walletOpen} onClose={() => setWalletOpen(false)} />
 
       {!preDiscovery && !showingHeroOnly && <ExpiryRibbon />}
 

@@ -80,4 +80,14 @@ export const EXPLAIN = {
     why: "Same logic, same layout, same copy — only design tokens change.",
     value: "One store that feels native across 22 games. Theming as a system, not a screen.",
   },
+  "serve-button": {
+    what: "One level of the host game, simulated.",
+    why: "The only control here that proves gameplay changes commerce — play, and the shelves reshuffle.",
+    value: "Every level served is coin emission, which is the supply side of the whole economy.",
+  },
+  "multi-game-wallet": {
+    what: "One balance, pooled across every game in the studio's portfolio.",
+    why: "PlaySuper coins can be set organisation-wide, so a studio's titles can share a single currency.",
+    value: "Turns the reward store into cross-promotion: a goal seen in one game is funded by playing another, so the studio's own portfolio starts feeding itself.",
+  },
 };

@@ -4,17 +4,30 @@ import { CATALOGUE, STATUS_TIERS, RARITY_ORDER } from "@/data/catalogue";
 const EconomyContext = createContext(null);
 export const DISCOVERY_HERO_ID = "beco-towels"; // first-run: Beco is instant, real, sustainable
 
+// Games in the studio's portfolio. One studio, one coin, three titles.
+// Emission per level is deliberately different so the breakdown reads real —
+// cooking sim rewards volume, board game rewards precision, puzzle rewards session length.
+export const GAMES = [
+  { id: "tiffintycoon", name: "Tiffin Tycoon", short: "TT", skin: "playsuper",  verb: "Serve",   noun: "orders" },
+  { id: "carromclub",   name: "Carrom Club",   short: "CC", skin: "carromclub", verb: "Play",    noun: "boards" },
+  { id: "sugarrush",    name: "Sugar Rush",    short: "SR", skin: "sugarrush",  verb: "Match",   noun: "combos" },
+];
+export const GAME_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]));
+
 const initialState = {
-  balance: 250,
+  // MULTI-GAME WALLET — one coin, three balances that sum into the combined pool.
+  // Total = 250 preserves the previous single-game default so nothing else shifts.
+  balances: { tiffintycoon: 150, carromclub: 60, sugarrush: 40 },
+  activeGame: "tiffintycoon",
+  emissionByGame: { tiffintycoon: 50, carromclub: 35, sugarrush: 60 },
+
   level: 8,
   ordersServed: 8,
 
-  coinsPerLevel: 50,
   conversionRate: 0.15,
   coinExpiryDays: 30,
   rarityPrices: { common: 100, rare: 250, epic: 500, legendary: 1000 },
 
-  // NEW LEVERS
   cashbackRatePer100: 20,   // coins granted per ₹100 cash spent
   minRedemption: 100,       // no redemption below this coin floor
   transactionSinkPct: 8,    // % of spent coins destroyed rather than recycled
@@ -36,7 +49,7 @@ const initialState = {
 
   rewards: CATALOGUE,
   redemptions: [],
-  totalCoinsSunk: 0, // audit trail for the sink metric
+  totalCoinsSunk: 0,
 };
 
 function currentTierIndex(ordersServed, tiers) {
@@ -47,17 +60,58 @@ function currentTierIndex(ordersServed, tiers) {
   return idx;
 }
 
+function sumBalances(balances) {
+  return Object.values(balances).reduce((a, b) => a + b, 0);
+}
+
+// Spend `amount` proportionally across balances using largest-remainder
+// rounding, so the split always sums exactly to amount and no game goes
+// negative. Returns the new balances and the per-game split (an audit trail
+// the checkout screen shows the player).
+function splitSpend(balances, amount) {
+  const games = Object.keys(balances);
+  const total = sumBalances(balances);
+  if (amount <= 0 || total <= 0) {
+    return { next: { ...balances }, split: Object.fromEntries(games.map((g) => [g, 0])) };
+  }
+  const raw = {};
+  const floor = {};
+  games.forEach((g) => {
+    raw[g] = (balances[g] / total) * amount;
+    floor[g] = Math.floor(raw[g]);
+  });
+  let allocated = games.reduce((s, g) => s + floor[g], 0);
+  let residual = amount - allocated;
+  const byFrac = [...games].sort((a, b) => (raw[b] - floor[b]) - (raw[a] - floor[a]));
+  let i = 0;
+  while (residual > 0 && i < games.length * 2) {
+    const g = byFrac[i % games.length];
+    if (floor[g] < balances[g]) {
+      floor[g] += 1;
+      residual -= 1;
+    }
+    i += 1;
+  }
+  const next = {};
+  games.forEach((g) => { next[g] = Math.max(0, balances[g] - floor[g]); });
+  return { next, split: floor };
+}
+
 function reducer(state, action) {
   switch (action.type) {
     case "SERVE_ORDER": {
       const tierIdx = currentTierIndex(state.ordersServed, state.statusTiers);
       const mult = state.statusTiers[tierIdx].multiplier;
-      const earned = Math.round(state.coinsPerLevel * mult);
+      const emit = state.emissionByGame[state.activeGame];
+      const earned = Math.round(emit * mult);
       const nextPhase =
         state.discoveryPhase === "gate" ? "primed" : state.discoveryPhase;
       return {
         ...state,
-        balance: state.balance + earned,
+        balances: {
+          ...state.balances,
+          [state.activeGame]: state.balances[state.activeGame] + earned,
+        },
         level: state.level + 1,
         ordersServed: state.ordersServed + 1,
         discoveryPhase: nextPhase,
@@ -72,29 +126,34 @@ function reducer(state, action) {
       const reward = state.rewards.find((r) => r.id === rewardId);
       if (!reward) return state;
       const coinCost = state.rarityPrices[reward.rarity];
-      if (state.balance < coinCost) return state;
-      // Enforce min redemption floor unless it's the discovery gift.
+      const combined = sumBalances(state.balances);
+      if (combined < coinCost) return state;
       const isDiscoveryClaim =
         state.discoveryPhase === "revealed" && rewardId === DISCOVERY_HERO_ID;
       if (!isDiscoveryClaim && coinCost < state.minRedemption) return state;
 
-      // Discovery = fully on us + an endowed 100-coin welcome bonus that visibly lands on the track.
       const WELCOME_BONUS = 100;
       const actualCoinCost = isDiscoveryClaim ? 0 : coinCost;
       const cashPaid = isDiscoveryClaim ? 0 : reward.cashPrice;
-
-      // Cashback: any cash paid grants bonus coins back at the studio-set rate.
       const cashback = Math.round((cashPaid / 100) * state.cashbackRatePer100);
-
-      // Transaction sink: % of coins spent is destroyed (never returns to circulation).
       const sunkNow = Math.round((actualCoinCost * state.transactionSinkPct) / 100);
 
-      const newBalance =
-        state.balance - actualCoinCost + cashback + (isDiscoveryClaim ? WELCOME_BONUS : 0);
+      // Spend proportionally across games.
+      const { next: afterSpend, split } = splitSpend(state.balances, actualCoinCost);
+      // Cashback credits back to the ACTIVE game.
+      const cashbackTarget = state.activeGame;
+      const afterCashback = {
+        ...afterSpend,
+        [cashbackTarget]: afterSpend[cashbackTarget] + cashback,
+      };
+      // Endowed welcome bonus lands on the active game so it visibly shifts the track.
+      const balancesFinal = isDiscoveryClaim
+        ? { ...afterCashback, [state.activeGame]: afterCashback[state.activeGame] + WELCOME_BONUS }
+        : afterCashback;
 
       return {
         ...state,
-        balance: newBalance,
+        balances: balancesFinal,
         discoveryPhase: isDiscoveryClaim ? "done" : state.discoveryPhase,
         playerGoal: state.playerGoal === rewardId ? null : state.playerGoal,
         totalCoinsSunk: state.totalCoinsSunk + sunkNow,
@@ -104,6 +163,7 @@ function reducer(state, action) {
             rewardId, at: Date.now(),
             coinCost: actualCoinCost, cashPaid,
             cashback, sunk: sunkNow,
+            paymentSplit: split, cashbackGame: cashbackTarget,
             welcomeBonus: isDiscoveryClaim ? WELCOME_BONUS : 0,
             rarity: reward.rarity, funder: reward.funder,
             onTheHouse: isDiscoveryClaim,
@@ -129,12 +189,29 @@ function reducer(state, action) {
     }
 
     case "SET_CONVERSION": return { ...state, conversionRate: action.value };
-    case "SET_COINS_PER_LEVEL": return { ...state, coinsPerLevel: action.value };
+    case "SET_COINS_PER_LEVEL":
+      // Studio slider now edits emission for the ACTIVE game only.
+      return {
+        ...state,
+        emissionByGame: {
+          ...state.emissionByGame,
+          [state.activeGame]: action.value,
+        },
+      };
     case "SET_EXPIRY": return { ...state, coinExpiryDays: action.value };
     case "SET_CASHBACK": return { ...state, cashbackRatePer100: action.value };
     case "SET_MIN_REDEMPTION": return { ...state, minRedemption: action.value };
     case "SET_SINK_PCT": return { ...state, transactionSinkPct: action.value };
     case "SET_GAME_SKIN": return { ...state, gameSkin: action.skin };
+
+    case "SET_ACTIVE_GAME": {
+      const g = GAME_BY_ID[action.gameId];
+      if (!g) return state;
+      // Switching game re-skins the store to that game's identity AND
+      // switches which game the player is currently earning in.
+      return { ...state, activeGame: g.id, gameSkin: g.skin };
+    }
+
     case "TOGGLE_EXPLAIN": return { ...state, explainMode: !state.explainMode };
 
     case "UPDATE_ADDRESS":
@@ -143,7 +220,8 @@ function reducer(state, action) {
     case "REPLAY_FIRST_RUN":
       return {
         ...state,
-        balance: 200, level: 4, ordersServed: 4,
+        balances: { tiffintycoon: 100, carromclub: 60, sugarrush: 40 },
+        level: 4, ordersServed: 4,
         discoveryPhase: "gate", rarityFilter: null, playerGoal: null,
       };
 
@@ -152,7 +230,15 @@ function reducer(state, action) {
 }
 
 export function EconomyProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [rawState, dispatch] = useReducer(reducer, initialState);
+
+  // Derived fields exposed alongside raw state so existing consumers of
+  // state.balance and state.coinsPerLevel continue working without changes.
+  const state = useMemo(() => {
+    const balance = sumBalances(rawState.balances);
+    const coinsPerLevel = rawState.emissionByGame[rawState.activeGame];
+    return { ...rawState, balance, coinsPerLevel };
+  }, [rawState]);
 
   const helpers = useMemo(() => {
     const coinPriceFor = (r) => state.rarityPrices[r.rarity];
@@ -176,10 +262,18 @@ export function EconomyProvider({ children }) {
     const nextTier =
       state.statusTiers[Math.min(state.statusTiers.length - 1,
         currentTierIndex(state.ordersServed, state.statusTiers) + 1)];
-    return { coinPriceFor, isAffordable, levelsToUnlock, levelsToCoins, belowRedemptionFloor, currentTier, nextTier };
+
+    // Multi-game helpers exposed for the coin-pill breakdown + checkout split.
+    const activeGameMeta = GAME_BY_ID[state.activeGame];
+    const previewSpendSplit = (amount) => splitSpend(state.balances, amount).split;
+    return {
+      coinPriceFor, isAffordable, levelsToUnlock, levelsToCoins,
+      belowRedemptionFloor, currentTier, nextTier,
+      activeGameMeta, previewSpendSplit,
+    };
   }, [state]);
 
-  const value = useMemo(() => ({ state, dispatch, ...helpers }), [state, helpers]);
+  const value = useMemo(() => ({ state, dispatch, ...helpers }), [state, helpers, dispatch]);
   return <EconomyContext.Provider value={value}>{children}</EconomyContext.Provider>;
 }
 

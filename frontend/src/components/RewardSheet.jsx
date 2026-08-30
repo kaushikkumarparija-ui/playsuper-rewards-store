@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEconomy, DISCOVERY_HERO_ID } from "@/context/EconomyContext";
+import { useEconomy, DISCOVERY_HERO_ID, GAME_BY_ID } from "@/context/EconomyContext";
 import { RARITY_LABEL, RARITY_ORDER, RARITY_ACCENT_STORE } from "@/data/catalogue";
 import {
   X, Check, ChevronRight, MapPin, Smartphone, CreditCard,
@@ -320,6 +320,22 @@ export function RewardSheet({ reward, onClose }) {
                   Confirmed · {reward.brand}
                 </div>
                 <div className="tt-sheet-confirm-blurb">{reward.name}</div>
+
+                {(() => {
+                  const last = state.redemptions[state.redemptions.length - 1];
+                  if (!last || !last.paymentSplit || last.coinCost <= 0) return null;
+                  const parts = Object.entries(last.paymentSplit)
+                    .filter(([, n]) => n > 0)
+                    .map(([gid, n]) => `${n} ${GAME_BY_ID[gid]?.name || gid}`);
+                  if (parts.length === 0) return null;
+                  return (
+                    <div className="tt-sheet-split" data-testid="sheet-split">
+                      <div className="tt-sheet-split-line">
+                        Paid with <b>{last.coinCost.toLocaleString("en-IN")} coins</b> — {parts.join(", ")}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {isPhysical ? (
                   <div className="tt-sheet-eta" data-testid="sheet-eta">

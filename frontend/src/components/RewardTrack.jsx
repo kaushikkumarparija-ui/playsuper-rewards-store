@@ -59,6 +59,9 @@ export function RewardTrack() {
           Reward track
           <ExplainDot id="reward-track" />
         </div>
+        <div className="tt-track-combined" data-testid="track-combined">
+          Combined across 3 games
+        </div>
       </div>
 
       <div className="tt-track-rail-wrap">

@@ -804,13 +804,63 @@ body {
     background:
         linear-gradient(180deg, rgba(255,46,136,0.10) 0%, transparent 70%),
         linear-gradient(180deg, var(--deep) 0%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    border-bottom: 1px solid rgba(0,229,255,0.18);
+    flex-shrink: 0;
+}
+.tt-gamestrip-body {
     display: grid;
     grid-template-columns: 42px 1fr auto;
     align-items: center;
     gap: 12px;
-    position: relative;
-    border-bottom: 1px solid rgba(0,229,255,0.18);
-    flex-shrink: 0;
+}
+.tt-gamestrip-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.tt-gamestrip-switcher {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.tt-gamestrip-switcher::-webkit-scrollbar { display: none; }
+.tt-gamestrip-switch {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px 4px 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-dim);
+    font-family: "Share Tech Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.tt-gamestrip-switch:hover {
+    color: var(--text);
+    border-color: rgba(0, 229, 255, 0.4);
+}
+.tt-gamestrip-switch-active {
+    background: rgba(0, 229, 255, 0.14);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
+}
+.tt-gamestrip-switch-name {
+    font-weight: 500;
+    letter-spacing: 0.05em;
 }
 .tt-gamestrip-scan { display: none; }
 .tt-gamestrip-badge { width: 42px; height: 42px; position: relative; }
@@ -3375,5 +3425,340 @@ body {
 }
 [data-skin="playsuper"] .tt-sheet-line-cashback .tt-sheet-cashback-value {
     color: #059669;
+}
+
+
+/* =====================================================================
+   MULTI-GAME WALLET — game switcher, breakdown sheet, split-payment.
+   Cross-game within ONE studio, not cross-studio.
+   ===================================================================== */
+
+/* Coin pill becomes a button (visually unchanged, adds tap affordance) */
+.tt-store-balance-btn {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tt-store-balance-btn:hover { transform: translateY(-1px); }
+.tt-store-balance-btn:focus-visible { outline: 2px solid var(--tt-explain-strong); outline-offset: 3px; border-radius: 999px; }
+
+/* "Combined across 3 games" caption below the reward track title */
+.tt-track-combined {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-top: 2px;
+    opacity: 0.9;
+}
+[data-skin="playsuper"] .tt-track-combined {
+    color: #7C3AED;
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 1;
+}
+
+/* Wallet breakdown sheet — reuses .tt-sheet + .tt-sheet-backdrop styles */
+.tt-wallet-sheet { padding: 8px 20px 24px; }
+.tt-wallet-head { padding-top: 4px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.tt-wallet-eyebrow {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+}
+.tt-wallet-title {
+    font-family: "Orbitron", sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--text);
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+}
+.tt-wallet-coin { font-size: 22px; }
+.tt-wallet-coin-sm { font-size: 12px; }
+.tt-wallet-title-sub {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 400;
+}
+.tt-wallet-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 0 8px;
+}
+.tt-wallet-row { display: flex; flex-direction: column; gap: 6px; }
+.tt-wallet-row-head {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    align-items: center;
+    gap: 10px;
+}
+.tt-wallet-row-badge {
+    width: 28px; height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Orbitron", sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    border-radius: 8px;
+    color: #FFFFFF;
+}
+.tt-wallet-badge-tiffintycoon { background: linear-gradient(135deg, #A78BFA, #7C3AED); }
+.tt-wallet-badge-carromclub   { background: linear-gradient(135deg, #C69B6D, #7C4A24); }
+.tt-wallet-badge-sugarrush    { background: linear-gradient(135deg, #FF9AC1, #EC407A); }
+.tt-wallet-row-name {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 600;
+}
+.tt-wallet-row-coins {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 14px;
+    color: var(--text);
+    letter-spacing: 0.04em;
+    font-weight: 500;
+}
+.tt-wallet-row-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.tt-wallet-row-fill {
+    height: 100%;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: 999px;
+}
+.tt-wallet-fill-tiffintycoon { background: linear-gradient(90deg, #A78BFA, #7C3AED); }
+.tt-wallet-fill-carromclub   { background: linear-gradient(90deg, #C69B6D, #7C4A24); }
+.tt-wallet-fill-sugarrush    { background: linear-gradient(90deg, #FF9AC1, #EC407A); }
+.tt-wallet-row-share {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding-left: 38px;
+}
+.tt-wallet-row-total {
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px dashed rgba(255,255,255,0.14);
+}
+.tt-wallet-row-total .tt-wallet-row-head { grid-template-columns: 1fr auto; }
+.tt-wallet-total-label {
+    font-family: "Orbitron", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 700;
+}
+.tt-wallet-total-coins {
+    font-size: 16px;
+    color: var(--coin);
+}
+.tt-wallet-foot {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-weight: 500;
+}
+
+/* PlaySuper skin overrides for the wallet sheet */
+[data-skin="playsuper"] .tt-wallet-sheet {
+    background: #FFFFFF;
+    color: #111827;
+    font-family: "Poppins", sans-serif;
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    clip-path: none;
+}
+[data-skin="playsuper"] .tt-wallet-head { border-bottom-color: #E5E7EB; }
+[data-skin="playsuper"] .tt-wallet-eyebrow {
+    color: #7C3AED;
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-size: 11px;
+}
+[data-skin="playsuper"] .tt-wallet-title {
+    font-family: "Poppins", sans-serif;
+    color: #111827;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    text-transform: none;
+    text-shadow: none;
+}
+[data-skin="playsuper"] .tt-wallet-title-sub {
+    font-family: "Poppins", sans-serif;
+    color: #6B7280;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 500;
+    font-size: 12px;
+}
+[data-skin="playsuper"] .tt-wallet-row-name {
+    font-family: "Poppins", sans-serif;
+    color: #111827;
+    font-weight: 500;
+}
+[data-skin="playsuper"] .tt-wallet-row-coins {
+    font-family: "Poppins", sans-serif;
+    color: #111827;
+    letter-spacing: 0;
+    font-weight: 600;
+}
+[data-skin="playsuper"] .tt-wallet-row-badge {
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+    border-radius: 10px;
+}
+[data-skin="playsuper"] .tt-wallet-row-bar { background: #F3F4F6; }
+[data-skin="playsuper"] .tt-wallet-row-share {
+    font-family: "Poppins", sans-serif;
+    color: #6B7280;
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 11px;
+    font-weight: 500;
+}
+[data-skin="playsuper"] .tt-wallet-row-total { border-top-color: #E5E7EB; }
+[data-skin="playsuper"] .tt-wallet-total-label {
+    font-family: "Poppins", sans-serif;
+    color: #4B5563;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    font-size: 12px;
+}
+[data-skin="playsuper"] .tt-wallet-total-coins {
+    font-family: "Poppins", sans-serif;
+    color: #7C3AED;
+    letter-spacing: -0.01em;
+}
+[data-skin="playsuper"] .tt-wallet-foot {
+    font-family: "Poppins", sans-serif;
+    color: #6B7280;
+    font-weight: 400;
+    border-top-color: #E5E7EB;
+}
+
+/* PlaySuper overrides for the in-game strip switcher */
+[data-skin="playsuper"] .tt-gamestrip-switcher { padding-bottom: 4px; }
+[data-skin="playsuper"] .tt-gamestrip-switch {
+    background: #F5F3FF;
+    border: 1px solid #DDD6FE;
+    color: #6B7280;
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 5px 12px 5px 10px;
+}
+[data-skin="playsuper"] .tt-gamestrip-switch:hover {
+    color: #7C3AED;
+    border-color: #7C3AED;
+    background: #EDE9FE;
+}
+[data-skin="playsuper"] .tt-gamestrip-switch-active {
+    background: #7C3AED;
+    border-color: #7C3AED;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+}
+[data-skin="playsuper"] .tt-gamestrip-switch-name {
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+/* Carrom Club skin — brown/green palette */
+[data-skin="carromclub"] .tt-gamestrip-switch {
+    background: rgba(198, 155, 109, 0.15);
+    border-color: rgba(198, 155, 109, 0.4);
+    color: #D6C4A8;
+}
+[data-skin="carromclub"] .tt-gamestrip-switch-active {
+    background: #C69B6D;
+    border-color: #C69B6D;
+    color: #1B2A1E;
+}
+
+/* Sugar Rush skin */
+[data-skin="sugarrush"] .tt-gamestrip-switch {
+    background: rgba(255, 154, 193, 0.2);
+    border-color: rgba(236, 64, 122, 0.35);
+    color: #6B3E51;
+}
+[data-skin="sugarrush"] .tt-gamestrip-switch-active {
+    background: #EC407A;
+    border-color: #EC407A;
+    color: #FFFFFF;
+}
+
+/* Split-payment line on the confirmation step */
+.tt-sheet-split {
+    padding: 10px 12px;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 8px;
+    margin-top: 12px;
+    margin-bottom: 6px;
+    text-align: center;
+}
+.tt-sheet-split-line {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+}
+.tt-sheet-split-line b {
+    font-family: "Share Tech Mono", monospace;
+    color: var(--cyan);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+}
+[data-skin="playsuper"] .tt-sheet-split {
+    background: #F5F3FF;
+    border-color: #DDD6FE;
+    border-radius: 10px;
+}
+[data-skin="playsuper"] .tt-sheet-split-line {
+    font-family: "Poppins", sans-serif;
+    color: #4B5563;
+    letter-spacing: 0;
+    font-size: 12px;
+    font-weight: 400;
+}
+[data-skin="playsuper"] .tt-sheet-split-line b {
+    font-family: "Poppins", sans-serif;
+    color: #7C3AED;
+    letter-spacing: 0;
+    font-weight: 600;
 }
 

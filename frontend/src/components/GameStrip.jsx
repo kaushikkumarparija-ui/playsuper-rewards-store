@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEconomy } from "@/context/EconomyContext";
-import { Zap, Target } from "lucide-react";
+import { useEconomy, GAMES } from "@/context/EconomyContext";
+import { Zap, Target, ChefHat, Circle, Candy } from "lucide-react";
+import { ExplainDot } from "./ExplainDot";
+
+const GAME_ICON = {
+  tiffintycoon: ChefHat,
+  carromclub: Circle,
+  sugarrush: Candy,
+};
 
 export function GameStrip() {
-  const { state, dispatch, levelsToUnlock, coinPriceFor } = useEconomy();
+  const { state, dispatch, levelsToUnlock, activeGameMeta } = useEconomy();
   const [toasts, setToasts] = useState([]);
 
   const goalReward = state.playerGoal
@@ -17,7 +24,7 @@ export function GameStrip() {
     dispatch({ type: "SERVE_ORDER" });
     if (suppressToast) return;
     const id = Date.now() + Math.random();
-    setToasts((t) => [...t, { id, amount: state.coinsPerLevel }]);
+    setToasts((t) => [...t, { id, amount: state.coinsPerLevel, game: state.activeGame }]);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 1100);
   };
 
@@ -25,38 +32,65 @@ export function GameStrip() {
     <div className="tt-gamestrip" data-testid="game-strip">
       <div className="tt-gamestrip-scan" aria-hidden />
 
-      <div className="tt-gamestrip-badge" aria-hidden>
-        <div className="tt-gamestrip-badge-inner">
-          <Zap size={18} strokeWidth={2.2} />
-        </div>
-        <div className="tt-gamestrip-steam" />
-        <div className="tt-gamestrip-steam tt-gamestrip-steam-2" />
+      {/* Game switcher — three titles in the studio's portfolio */}
+      <div className="tt-gamestrip-switcher" data-testid="game-switcher">
+        {GAMES.map((g) => {
+          const Icon = GAME_ICON[g.id];
+          const active = g.id === state.activeGame;
+          return (
+            <button
+              key={g.id}
+              type="button"
+              className={`tt-gamestrip-switch ${active ? "tt-gamestrip-switch-active" : ""}`}
+              onClick={() => dispatch({ type: "SET_ACTIVE_GAME", gameId: g.id })}
+              data-testid={`game-switch-${g.id}`}
+              aria-pressed={active}
+              title={g.name}
+            >
+              <Icon size={12} strokeWidth={2.2} />
+              <span className="tt-gamestrip-switch-name">{g.name}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="tt-gamestrip-info">
-        <div className="tt-gamestrip-label">
-          Tiffin Tycoon <span className="tt-gamestrip-slash">·</span>{" "}
-          <span className="tt-gamestrip-locale">Lvl {state.level}</span>
-        </div>
-        <div className="tt-gamestrip-level" data-testid="game-level">
-          {state.ordersServed} orders served
-        </div>
-        {goalReward && (
-          <div className="tt-gamestrip-goal" data-testid="gamestrip-goal">
-            <Target size={10} strokeWidth={2.4} />
-            <span className="tt-gamestrip-goal-name">
-              {goalReward.name}
-            </span>
-            <span className="tt-gamestrip-goal-dist">
-              — {goalLevels} lvl{goalLevels === 1 ? "" : "s"} away
-            </span>
+      <div className="tt-gamestrip-body">
+        <div className="tt-gamestrip-badge" aria-hidden>
+          <div className="tt-gamestrip-badge-inner">
+            <Zap size={18} strokeWidth={2.2} />
           </div>
-        )}
-      </div>
+          <div className="tt-gamestrip-steam" />
+          <div className="tt-gamestrip-steam tt-gamestrip-steam-2" />
+        </div>
 
-      <button onClick={serve} className="tt-serve-btn" data-testid="serve-order-btn">
-        Serve
-      </button>
+        <div className="tt-gamestrip-info">
+          <div className="tt-gamestrip-label">
+            {activeGameMeta?.name || "Tiffin Tycoon"} <span className="tt-gamestrip-slash">·</span>{" "}
+            <span className="tt-gamestrip-locale">Lvl {state.level}</span>
+          </div>
+          <div className="tt-gamestrip-level" data-testid="game-level">
+            {state.ordersServed} {activeGameMeta?.noun || "orders"} served
+          </div>
+          {goalReward && (
+            <div className="tt-gamestrip-goal" data-testid="gamestrip-goal">
+              <Target size={10} strokeWidth={2.4} />
+              <span className="tt-gamestrip-goal-name">
+                {goalReward.name}
+              </span>
+              <span className="tt-gamestrip-goal-dist">
+                — {goalLevels} lvl{goalLevels === 1 ? "" : "s"} away
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="tt-gamestrip-actions">
+          <button onClick={serve} className="tt-serve-btn" data-testid="serve-order-btn">
+            {activeGameMeta?.verb || "Serve"}
+          </button>
+          <ExplainDot id="serve-button" />
+        </div>
+      </div>
 
       <div className="tt-toast-lane" aria-live="polite">
         <AnimatePresence>
