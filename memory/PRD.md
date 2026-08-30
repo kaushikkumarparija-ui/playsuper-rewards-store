@@ -11,7 +11,15 @@ Frontend-only React prototype of an in-game rewards store + a studio-side consol
 - **Cashback mechanic** — reducer, Studio slider (`Cashback rate`), checkout "Earns you back" line, IAP guardrail split into gross vs net with hint copy.
 - **Multi-game wallet** — see below.
 
-### ✅ Multi-game wallet (this session)
+### ✅ Cashback / purchase-earn (final form, this session)
+- `REDEEM` split into debit-only + `APPLY_CASHBACK` so the pill ticks DOWN for the debit and visibly UP 450 ms later for cashback — makes the mechanic felt, not described.
+- Checkout preview: "Earns you back +N 🪙" beneath cash due.
+- Confirmation pill: "+N coins earned back → <Game> wallet" with pop-in animation, coin-gold under cyberpunk, amber under PlaySuper.
+- Cashback credits to the ACTIVE game's balance (recorded on the redemption as `cashbackGame`).
+- Studio slider: "Cashback rate" range 0–60 step 5, formatted "N coins per ₹100", explain dot `cashback-rate`.
+- IAP guardrail shows **gross / net** dual value with 1-decimal precision; on green flip the value re-words to `net +X.X%` and the hint reads "Store is driving IAP". Offset factor 0.15 so the red→amber→green transition sits in the middle of the slider range (~rate=30–40 at default rarity prices).
+
+
 - `state.balances = { tiffintycoon, carromclub, sugarrush }` replaces single-scalar balance; `state.balance` still exposed as derived sum so existing callsites work.
 - `emissionByGame = { tiffintycoon:50, carromclub:35, sugarrush:60 }` — Studio slider edits emission for the active game only.
 - **Game switcher pills** in `GameStrip.jsx` — three tabs, switches skin + active earning game in one interaction. Emission credited only to active game.

@@ -3762,3 +3762,57 @@ body {
     font-weight: 600;
 }
 
+
+/* "+N coins earned back" — confirmation-screen tickback line */
+.tt-sheet-earnback {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 215, 92, 0.14);
+    border: 1px solid rgba(255, 215, 92, 0.4);
+    color: var(--coin);
+    font-family: "Share Tech Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    animation: earnback-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+.tt-sheet-earnback-icon { font-size: 14px; }
+.tt-sheet-earnback-body b {
+    font-weight: 500;
+    color: var(--coin);
+    text-shadow: 0 0 8px rgba(255, 215, 92, 0.5);
+}
+.tt-sheet-earnback-game {
+    color: var(--text-dim);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+}
+@keyframes earnback-pop {
+    0%   { opacity: 0; transform: translateY(6px) scale(0.96); }
+    60%  { opacity: 1; transform: translateY(-2px) scale(1.03); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+[data-skin="playsuper"] .tt-sheet-earnback {
+    background: #FEF3C7;
+    border-color: #FCD34D;
+    color: #B45309;
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0;
+    font-weight: 500;
+}
+[data-skin="playsuper"] .tt-sheet-earnback-body b {
+    color: #B45309;
+    text-shadow: none;
+    font-weight: 700;
+}
+[data-skin="playsuper"] .tt-sheet-earnback-game {
+    color: #92400E;
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0;
+    font-size: 11px;
+    opacity: 0.75;
+}
+

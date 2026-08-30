@@ -138,18 +138,14 @@ function reducer(state, action) {
       const cashback = Math.round((cashPaid / 100) * state.cashbackRatePer100);
       const sunkNow = Math.round((actualCoinCost * state.transactionSinkPct) / 100);
 
-      // Spend proportionally across games.
+      // Debit the store spend proportionally across games — cashback is NOT
+      // credited here so the pill ticks DOWN first; APPLY_CASHBACK fires
+      // later so the pill visibly ticks UP after processing. That two-step
+      // motion is what turns cashback from a spec into a felt mechanic.
       const { next: afterSpend, split } = splitSpend(state.balances, actualCoinCost);
-      // Cashback credits back to the ACTIVE game.
-      const cashbackTarget = state.activeGame;
-      const afterCashback = {
-        ...afterSpend,
-        [cashbackTarget]: afterSpend[cashbackTarget] + cashback,
-      };
-      // Endowed welcome bonus lands on the active game so it visibly shifts the track.
       const balancesFinal = isDiscoveryClaim
-        ? { ...afterCashback, [state.activeGame]: afterCashback[state.activeGame] + WELCOME_BONUS }
-        : afterCashback;
+        ? { ...afterSpend, [state.activeGame]: afterSpend[state.activeGame] + WELCOME_BONUS }
+        : afterSpend;
 
       return {
         ...state,
@@ -162,12 +158,33 @@ function reducer(state, action) {
           {
             rewardId, at: Date.now(),
             coinCost: actualCoinCost, cashPaid,
-            cashback, sunk: sunkNow,
-            paymentSplit: split, cashbackGame: cashbackTarget,
+            cashback, cashbackApplied: 0, sunk: sunkNow,
+            paymentSplit: split, cashbackGame: state.activeGame,
             welcomeBonus: isDiscoveryClaim ? WELCOME_BONUS : 0,
             rarity: reward.rarity, funder: reward.funder,
             onTheHouse: isDiscoveryClaim,
           },
+        ],
+      };
+    }
+
+    case "APPLY_CASHBACK": {
+      // Credits the last redemption's pending cashback to the ACTIVE game
+      // that was recorded on it. Idempotent: only applies once.
+      const idx = state.redemptions.length - 1;
+      if (idx < 0) return state;
+      const last = state.redemptions[idx];
+      if (!last.cashback || last.cashbackApplied) return state;
+      const game = last.cashbackGame;
+      return {
+        ...state,
+        balances: {
+          ...state.balances,
+          [game]: (state.balances[game] || 0) + last.cashback,
+        },
+        redemptions: [
+          ...state.redemptions.slice(0, idx),
+          { ...last, cashbackApplied: last.cashback },
         ],
       };
     }

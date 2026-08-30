@@ -70,6 +70,12 @@ export function RewardSheet({ reward, onClose }) {
       dispatch({ type: "REDEEM", rewardId: reward.id });
       if (!isPhysical) setVoucherCode(makeVoucherCode(reward.brand));
       setStep("confirmed");
+      // The debit is felt during processing. The cashback ticks the pill UP
+      // shortly after the confirmation lands — that upward motion is what
+      // turns "you'll earn coins back" from copy into muscle memory.
+      if (cashbackCoins > 0) {
+        setTimeout(() => dispatch({ type: "APPLY_CASHBACK" }), 450);
+      }
     }, 900);
   };
 
@@ -333,6 +339,21 @@ export function RewardSheet({ reward, onClose }) {
                       <div className="tt-sheet-split-line">
                         Paid with <b>{last.coinCost.toLocaleString("en-IN")} coins</b> — {parts.join(", ")}
                       </div>
+                    </div>
+                  );
+                })()}
+
+                {(() => {
+                  const last = state.redemptions[state.redemptions.length - 1];
+                  if (!last || !last.cashback || last.cashback <= 0) return null;
+                  const game = GAME_BY_ID[last.cashbackGame]?.name || "";
+                  return (
+                    <div className="tt-sheet-earnback" data-testid="sheet-earnback">
+                      <span className="tt-sheet-earnback-icon">🪙</span>
+                      <span className="tt-sheet-earnback-body">
+                        <b>+{last.cashback.toLocaleString("en-IN")} coins</b> earned back
+                        {game && <span className="tt-sheet-earnback-game"> → {game} wallet</span>}
+                      </span>
                     </div>
                   );
                 })()}

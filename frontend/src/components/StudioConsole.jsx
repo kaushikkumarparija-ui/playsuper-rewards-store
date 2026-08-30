@@ -19,15 +19,17 @@ function guardrailState(avgPrice) {
   if (avgPrice < 350) return "amber";
   return "green";
 }
+// 1-decimal float so the guardrail transitions smoothly as sliders drag,
+// rather than jumping in whole percentage points.
 function iapCannibalisation(avgPrice) {
   const raw = Math.max(0, (500 - avgPrice) / 500);
-  return Math.min(48, Math.round(raw * 60));
+  return Math.round(raw * 60 * 10) / 10;
 }
-// Cashback dampens cannibalisation: each 10 coins/₹100 buys back ~6 points of
-// IAP displacement, up to the gross figure itself. Simple model — matches the
-// intuition that purchase-earn turns redemption into an IAP driver.
+// Offset multiplier is 0.15: at default rarity prices (gross ~4.5%) this
+// flips the guardrail from red → amber → green somewhere between rate=30
+// and rate=40, which is the visible middle of the 0–60 slider.
 function cashbackOffset(rate) {
-  return Math.max(0, Math.round(rate * 0.6));
+  return Math.round(rate * 0.15 * 10) / 10;
 }
 
 export function StudioConsole() {
@@ -56,8 +58,8 @@ export function StudioConsole() {
         (400 / avgPrice)
     );
     const iapGross = iapCannibalisation(avgPrice);
-    const iapOffset = Math.min(iapGross, cashbackOffset(state.cashbackRatePer100));
-    const iapNet = Math.max(0, iapGross - iapOffset);
+    const iapOffset = cashbackOffset(state.cashbackRatePer100);
+    const iapNet = Math.round((iapGross - iapOffset) * 10) / 10;
 
     // Ladder integrity check — thanks to the clamp this should always be "ok".
     const ladderStrict = RARITY_ORDER.every((r, i) => {
@@ -83,17 +85,19 @@ export function StudioConsole() {
   const guardrails = [
     {
       id: "iap-canni",
-      label: "IAP cannibalisation (net)",
-      value: `${derived.iapNet}%`,
+      label: "IAP cannibalisation",
+      value:
+        derived.iapNet <= 0
+          ? `net +${Math.abs(derived.iapNet).toFixed(1)}%`
+          : `gross \u2212${derived.iapGross.toFixed(1)}% / net \u2212${derived.iapNet.toFixed(1)}%`,
       hint:
-        derived.iapNet === 0
-          ? `Gross ${derived.iapGross}% · cashback offsets ${derived.iapOffset} pts · redemption is fully IAP-neutral.`
-          : derived.iapNet < 15
-          ? `Gross ${derived.iapGross}% · cashback offsets ${derived.iapOffset} pts · healthy after purchase-earn.`
-          : derived.iapNet < 30
-          ? `Gross ${derived.iapGross}% · cashback offsets ${derived.iapOffset} pts · softening but still watch it.`
-          : `Gross ${derived.iapGross}% · cashback offsets only ${derived.iapOffset} pts · raise cashback or rarity prices.`,
-      status: derived.iapNet < 15 ? "green" : derived.iapNet < 30 ? "amber" : "red",
+        derived.iapNet <= 0
+          ? `Gross \u2212${derived.iapGross.toFixed(1)}% offset by ${derived.iapOffset.toFixed(1)} pts cashback. Store is driving IAP.`
+          : derived.iapNet <= 3
+          ? `Gross \u2212${derived.iapGross.toFixed(1)}%. Cashback offsets ${derived.iapOffset.toFixed(1)} pts. Near IAP-neutral.`
+          : `Gross \u2212${derived.iapGross.toFixed(1)}%. Cashback offsets only ${derived.iapOffset.toFixed(1)} pts. Raise cashback or rarity prices.`,
+      status:
+        derived.iapNet <= 0 ? "green" : derived.iapNet <= 3 ? "amber" : "red",
     },
     {
       id: "avg-rarity",
@@ -171,9 +175,11 @@ export function StudioConsole() {
         <MetricCard icon={<ShieldAlert size={14} />} label="Brand-funded value / day"
           value={`₹${derived.brandFundedValuePerDay.toLocaleString("en-IN")}`} />
         <MetricCard icon={<TrendingDown size={14} />} label="IAP vs holdout"
-          value={`-${derived.iap}%`}
+          value={derived.iapNet <= 0
+            ? `+${Math.abs(derived.iapNet).toFixed(1)}%`
+            : `-${derived.iapNet.toFixed(1)}%`}
           explainId="iap-guardrail"
-          status={derived.iap >= 30 ? "red" : derived.iap >= 15 ? "amber" : "green"} />
+          status={derived.iapNet <= 0 ? "green" : derived.iapNet <= 3 ? "amber" : "red"} />
       </div>
 
       {/* Game skin selector — proves the store is a theming system, not one screen. */}
@@ -290,11 +296,11 @@ export function StudioConsole() {
             format={(v) => `${v} days`}
             onChange={(v) => dispatch({ type: "SET_EXPIRY", value: v })} />
           <SliderRow testId="cashback-slider"
-            label="Cashback rate (coins per ₹100)"
+            label="Cashback rate"
             explainId="cashback-rate"
             value={state.cashbackRatePer100}
-            min={0} max={60} step={1}
-            format={(v) => `+${v} 🪙`}
+            min={0} max={60} step={5}
+            format={(v) => `${v} coins per ₹100`}
             onChange={(v) => dispatch({ type: "SET_CASHBACK", value: v })} />
         </section>
       </div>
