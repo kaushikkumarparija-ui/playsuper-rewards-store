@@ -30,14 +30,16 @@ export function RewardSheet({ reward, onClose }) {
   const [voucherCode, setVoucherCode] = useState(null);
   const [copied, setCopied] = useState(false);
 
+  // Depend on the id alone, not the reward object: the sheet should reset when
+  // a DIFFERENT reward opens, not every time the reward object is re-created by
+  // an unrelated state change (which would wipe checkout progress mid-flow).
+  const rewardId = reward?.id;
   useEffect(() => {
-    // reset when sheet opens for a new reward
-    if (reward) {
-      setStep("detail");
-      setVoucherCode(null);
-      setCopied(false);
-    }
-  }, [reward?.id]);
+    if (!rewardId) return;
+    setStep("detail");
+    setVoucherCode(null);
+    setCopied(false);
+  }, [rewardId]);
 
   const coinCost = reward ? coinPriceFor(reward) : 0;
   const affordable = reward ? isAffordable(reward) : false;

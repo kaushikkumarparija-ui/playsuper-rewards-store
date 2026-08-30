@@ -120,7 +120,11 @@ function FullStore({ onOpen }) {
       );
     }
     return byShelf;
-  }, [state.rewards, state.rarityPrices, state.rarityFilter, tab, isAffordable]);
+    // cashDueFor must be a dependency: it closes over maxCoinCoverage, and
+    // nothing else here changes when the studio moves a coverage slider. Without
+    // it the shelves would not reclassify and items would stay on "Free with
+    // coins" after policy said otherwise.
+  }, [state.rewards, state.rarityPrices, state.rarityFilter, tab, isAffordable, cashDueFor]);
 
   return (
     <>
