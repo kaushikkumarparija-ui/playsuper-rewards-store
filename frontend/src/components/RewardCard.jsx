@@ -4,6 +4,7 @@ import { useEconomy } from "@/context/EconomyContext";
 import { RARITY_ACCENT_STORE, RARITY_LABEL } from "@/data/catalogue";
 import { Sparkles, Crosshair } from "lucide-react";
 import { ExplainDot } from "./ExplainDot";
+import { ProductGlyph } from "./SkinIcons";
 
 export function RewardCard({ reward, shelf, onOpen }) {
   const { coinPriceFor, levelsToUnlock, state, dispatch } = useEconomy();
@@ -43,6 +44,9 @@ export function RewardCard({ reward, shelf, onOpen }) {
       style={{ "--rarity-accent": accent, cursor: "pointer" }}
     >
       <div className="tt-card-thumb" style={{ background: reward.color }}>
+        <div className="tt-card-glyph" aria-hidden>
+          <ProductGlyph category={reward.category} size={64} />
+        </div>
         <span className="tt-card-brand">{reward.brand}</span>
         {reward.funder === "emerging" && (
           <span className="tt-card-newbrand" data-testid="new-brand-badge">

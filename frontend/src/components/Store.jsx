@@ -11,6 +11,7 @@ import { PlayerNotes } from "./PlayerNotes";
 import { ChevronLeft, Play, Zap, MapPin, Wallet, TimerReset, HelpCircle, X } from "lucide-react";
 import { ExplainDot } from "./ExplainDot";
 import { GAMES, GAME_BY_ID } from "@/context/EconomyContext";
+import { TabIcon, GameIcon } from "./SkinIcons";
 
 const TABS = [
   { id: "mall", label: "Mall" },
@@ -144,7 +145,8 @@ function FullStore({ onOpen }) {
             onClick={() => setTab(t.id)}
             data-testid={`store-tab-${t.id}`}
           >
-            {t.label}
+            <TabIcon id={t.id} active={tab === t.id} size={24} />
+            <span className="tt-store-tab-label">{t.label}</span>
           </button>
         ))}
         <ExplainDot id="store-tabs" />
@@ -237,7 +239,12 @@ function WalletBreakdownSheet({ open, onClose }) {
               {rows.map((r) => (
                 <div key={r.id} className="tt-wallet-row" data-testid={`wallet-row-${r.id}`}>
                   <div className="tt-wallet-row-head">
-                    <span className={`tt-wallet-row-badge tt-wallet-badge-${r.id}`}>{r.short}</span>
+                    <span
+                      className={`tt-wallet-row-badge tt-wallet-badge-${r.id}`}
+                      style={{ background: "transparent", width: 24, height: 24 }}
+                    >
+                      <GameIcon id={r.id} size={24} />
+                    </span>
                     <span className="tt-wallet-row-name">{r.name}</span>
                     <motion.span
                       key={r.coins}
@@ -280,7 +287,7 @@ function WalletBreakdownSheet({ open, onClose }) {
 }
 
 /* Store shell */
-export function Store() {
+export function Store({ onContinuePlaying }) {
   const { state, dispatch } = useEconomy();
   const [openReward, setOpenReward] = useState(null);
   const [whyOpen, setWhyOpen] = useState(false);
@@ -297,13 +304,12 @@ export function Store() {
           className="tt-store-back"
           data-testid="continue-playing-btn"
           onClick={() => {
-            // The game strip is always visible above the store, so
-            // "Continue playing" scrolls the store back to top and
-            // reveals the strip's Serve button above the fold.
+            // Return to the Game view — the store is a WebView opening
+            // over the game in the real product, so "Continue playing"
+            // closes that WebView.
             const store = document.querySelector(".tt-store");
             if (store) store.scrollTo({ top: 0, behavior: "smooth" });
-            const btn = document.querySelector('[data-testid="serve-order-btn"]');
-            if (btn) btn.focus({ preventScroll: true });
+            if (onContinuePlaying) onContinuePlaying();
           }}
         >
           <ChevronLeft size={16} strokeWidth={2.2} />

@@ -7,15 +7,55 @@ import { useEconomy } from "@/context/EconomyContext";
 
 function PhoneInner() {
   const { state } = useEconomy();
+  const [view, setView] = useState("store");
+
+  const goGame = () => {
+    setView("game");
+    // Briefly pulse the Serve button so the return-to-game landing is felt.
+    requestAnimationFrame(() => {
+      const btn = document.querySelector('[data-testid="serve-order-btn"]');
+      if (btn) {
+        btn.classList.add("tt-serve-pulse");
+        setTimeout(() => btn.classList.remove("tt-serve-pulse"), 900);
+      }
+    });
+  };
+
   return (
     <div
       className="tt-phone-screen"
       data-testid="phone-screen"
       data-discovery={state.discoveryPhase}
       data-skin={state.gameSkin}
+      data-view={view}
     >
-      <GameStrip />
-      <Store />
+      <div className="tt-view-tabs" role="tablist" data-testid="phone-view-tabs">
+        <button
+          role="tab"
+          aria-selected={view === "game"}
+          className={`tt-view-tab ${view === "game" ? "tt-view-tab-active" : ""}`}
+          onClick={() => setView("game")}
+          data-testid="phone-view-tab-game"
+        >
+          Game
+        </button>
+        <button
+          role="tab"
+          aria-selected={view === "store"}
+          className={`tt-view-tab ${view === "store" ? "tt-view-tab-active" : ""}`}
+          onClick={() => setView("store")}
+          data-testid="phone-view-tab-store"
+        >
+          Store
+        </button>
+      </div>
+
+      {view === "game" ? (
+        <GameStrip onOpenStore={() => setView("store")} />
+      ) : (
+        <Store onContinuePlaying={goGame} />
+      )}
+
       <AnimatePresence>
         {state.discoveryPhase === "primed" && <DiscoveryCard key="discovery" />}
       </AnimatePresence>

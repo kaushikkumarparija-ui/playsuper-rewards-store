@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEconomy, GAMES } from "@/context/EconomyContext";
-import { Zap, Target, ChefHat, Circle, Candy } from "lucide-react";
+import { Zap, Target } from "lucide-react";
 import { ExplainDot } from "./ExplainDot";
+import { GameIcon } from "./SkinIcons";
 
 const GAME_ICON = {
-  tiffintycoon: ChefHat,
-  carromclub: Circle,
-  sugarrush: Candy,
+  tiffintycoon: "tiffintycoon",
+  carromclub: "carromclub",
+  sugarrush: "sugarrush",
 };
 
-export function GameStrip() {
+export function GameStrip({ onOpenStore }) {
   const { state, dispatch, levelsToUnlock, activeGameMeta } = useEconomy();
   const [toasts, setToasts] = useState([]);
 
@@ -59,7 +60,6 @@ export function GameStrip() {
       {/* Game switcher — three titles in the studio's portfolio */}
       <div className="tt-gamestrip-switcher" data-testid="game-switcher">
         {GAMES.map((g) => {
-          const Icon = GAME_ICON[g.id];
           const active = g.id === state.activeGame;
           return (
             <button
@@ -71,7 +71,7 @@ export function GameStrip() {
               aria-pressed={active}
               title={g.name}
             >
-              <Icon size={12} strokeWidth={2.2} />
+              <GameIcon id={g.id} size={18} />
               <span className="tt-gamestrip-switch-name">{g.name}</span>
             </button>
           );
@@ -144,8 +144,8 @@ export function GameStrip() {
             >
               {t.capped ? (
                 <>
-                  <span className={`tt-coin-toast-badge tt-wallet-badge-${t.gameId}`}>
-                    {t.gameShort}
+                  <span className="tt-coin-toast-badge tt-coin-toast-badge-icon">
+                    <GameIcon id={t.gameId} size={16} />
                   </span>
                   <span className="tt-coin-toast-cap-msg">
                     Daily cap reached — resets in {state.capResetHours}h
@@ -153,8 +153,8 @@ export function GameStrip() {
                 </>
               ) : (
                 <>
-                  <span className={`tt-coin-toast-badge tt-wallet-badge-${t.gameId}`}>
-                    {t.gameShort}
+                  <span className="tt-coin-toast-badge tt-coin-toast-badge-icon">
+                    <GameIcon id={t.gameId} size={16} />
                   </span>
                   <span className="tt-coin-toast-amt">+{t.amount}</span>
                   <span className="tt-coin-toast-icon">🪙</span>
@@ -170,6 +170,18 @@ export function GameStrip() {
       <div className="tt-gamestrip-disclaimer" data-testid="game-disclaimer">
         Simulated gameplay · stands in for host game
       </div>
+
+      {onOpenStore && (
+        <button
+          type="button"
+          className="tt-gamestrip-openstore"
+          onClick={onOpenStore}
+          data-testid="open-store-btn"
+        >
+          Open rewards market
+          <span aria-hidden>→</span>
+        </button>
+      )}
     </div>
   );
 }

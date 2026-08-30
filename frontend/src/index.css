@@ -59,54 +59,39 @@
     --phone-body-font: "Rajdhani", sans-serif;
 }
 [data-skin="sugarrush"] {
-    --phone-bg: #fff5e6;
-    --phone-bg-grad:
-        radial-gradient(500px 400px at 100% 0%, #ffd5b0, transparent 55%),
-        radial-gradient(500px 400px at 0% 100%, #d8f5eb, transparent 60%),
-        linear-gradient(180deg, #fff8ef 0%, #ffe9d4 100%);
-    --phone-surface: #ffffff;
-    --phone-text: #3a2b3a;
-    --phone-text-dim: #7a6874;
-    --phone-accent: #ff6b7a;
-    --phone-accent-2: #4bcbb0;
-    --phone-line: rgba(255,107,122,0.35);
-    --phone-display-font: "Rajdhani", sans-serif;
-    --phone-body-font: "Rajdhani", sans-serif;
-}
-[data-skin="carromclub"] {
-    --phone-bg: #0d3323;
-    --phone-bg-grad:
-        radial-gradient(600px 500px at 100% 0%, rgba(212,169,74,0.18), transparent 55%),
-        linear-gradient(180deg, #0d3323 0%, #133e2c 100%);
-    --phone-surface: #18543b;
-    --phone-text: #f5ebd3;
-    --phone-text-dim: #d0be92;
-    --phone-accent: #d4a94a;
-    --phone-accent-2: #b06a3c;
-    --phone-line: rgba(212,169,74,0.4);
-    --phone-display-font: "Orbitron", sans-serif;
-    --phone-body-font: "Rajdhani", sans-serif;
-}
-
-/* ===== CARROM CLUB — board-game classic ===== */
-[data-skin="carromclub"] {
-    --phone-bg: #0d3323;
-    --phone-bg-grad:
-        radial-gradient(600px 500px at 100% 0%, rgba(212,169,74,0.18), transparent 55%),
-        linear-gradient(180deg, #0d3323 0%, #133e2c 100%);
-    --phone-surface: #18543b;
-    --phone-text: #f5ebd3;
-    --phone-text-dim: #d0be92;
-    --phone-accent: #d4a94a;
-    --phone-accent-2: #b06a3c;
-    --phone-line: rgba(212,169,74,0.4);
+    --phone-bg: #FFF5FA;
+    --phone-bg-grad: linear-gradient(180deg, #FFFFFF 0%, #FFE4EE 100%);
+    --phone-surface: #FFFFFF;
+    --phone-text: #2A0A1B;
+    --phone-text-dim: #5A2D42;
+    --phone-text-mute: #7A4260;
+    --phone-accent: #EC407A;
+    --phone-accent-2: #7B2CBF;
+    --phone-line: #FFD1DC;
     --phone-display-font: "Poppins", sans-serif;
     --phone-body-font: "Poppins", sans-serif;
 }
-[data-skin="carromclub"] .tt-phone-bezel {
-    background: linear-gradient(180deg, #1a1a12, #08060a);
-    border-color: rgba(212,169,74,0.4);
+[data-skin="carromclub"] {
+    --phone-bg: #FBF3DD;
+    --phone-bg-grad: linear-gradient(180deg, #FBF3DD 0%, #F5EDD8 100%);
+    --phone-surface: #FFFFFF;
+    --phone-text: #2D1810;
+    --phone-text-dim: #5A4530;
+    --phone-text-mute: #7A5A3E;
+    --phone-accent: #7C4A24;
+    --phone-accent-2: #2F6E3E;
+    --phone-line: #E7DFC3;
+    --phone-display-font: "Poppins", sans-serif;
+    --phone-body-font: "Poppins", sans-serif;
 }
+
+/* ===== CARROM CLUB — legacy dark tokens removed (were unreadable on the
+    new light shell). Kept as an empty block to preserve source lines. ===== */
+[data-skin="carromclub"] {
+    --phone-display-font: "Poppins", sans-serif;
+    --phone-body-font: "Poppins", sans-serif;
+}
+[data-skin="carromclub"] .tt-phone-bezel-legacy { display: none; }
 [data-skin="carromclub"] .tt-phone-notch { display: none; }
 
 /* ===== PLAYSUPER — LIGHT PURPLE SAAS DEFAULT ===== */
@@ -3741,21 +3726,21 @@ body {
 
 /* Carrom Club skin — brown/green palette */
 [data-skin="carromclub"] .tt-gamestrip-switch {
-    background: rgba(198, 155, 109, 0.15);
-    border-color: rgba(198, 155, 109, 0.4);
-    color: #D6C4A8;
+    background: #FFFFFF;
+    border-color: #E7DFC3;
+    color: #5A4530;
 }
 [data-skin="carromclub"] .tt-gamestrip-switch-active {
-    background: #C69B6D;
-    border-color: #C69B6D;
-    color: #1B2A1E;
+    background: #7C4A24;
+    border-color: #7C4A24;
+    color: #FFF8E7;
 }
 
 /* Sugar Rush skin */
 [data-skin="sugarrush"] .tt-gamestrip-switch {
-    background: rgba(255, 154, 193, 0.2);
-    border-color: rgba(236, 64, 122, 0.35);
-    color: #6B3E51;
+    background: #FFFFFF;
+    border-color: #FFD1DC;
+    color: #5A2D42;
 }
 [data-skin="sugarrush"] .tt-gamestrip-switch-active {
     background: #EC407A;
@@ -4296,4 +4281,189 @@ body {
     letter-spacing: 0;
     color: #C2410C;
 }
+
+
+/* =====================================================================
+   Phone view tab bar — Game / Store. Store view = the "WebView" that
+   opens over the game. Continue playing returns to Game view.
+   ===================================================================== */
+.tt-view-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 10px 0;
+    flex-shrink: 0;
+    background: transparent;
+    position: relative;
+    z-index: 2;
+}
+.tt-view-tab {
+    flex: 1;
+    all: unset;
+    cursor: pointer;
+    text-align: center;
+    padding: 8px 12px;
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--phone-text-dim);
+    border-radius: 10px 10px 0 0;
+    transition: color 0.15s ease, background 0.15s ease;
+    position: relative;
+}
+.tt-view-tab:hover { color: var(--phone-text); }
+.tt-view-tab-active {
+    color: var(--phone-text);
+    font-weight: 600;
+    background: var(--phone-surface, #FFFFFF);
+    box-shadow: 0 -1px 0 var(--phone-line, rgba(0,0,0,0.08)) inset,
+                -1px 0 0 var(--phone-line, rgba(0,0,0,0.08)) inset,
+                1px 0 0 var(--phone-line, rgba(0,0,0,0.08)) inset;
+}
+.tt-view-tab-active::after {
+    content: "";
+    position: absolute;
+    left: 12px; right: 12px; bottom: -1px;
+    height: 2px;
+    background: var(--phone-accent, #7C3AED);
+    border-radius: 2px;
+}
+
+/* When in Game view, the strip expands to fill the phone. */
+[data-view="game"] .tt-gamestrip {
+    flex: 1;
+    justify-content: flex-start;
+    padding-top: 20px;
+    padding-bottom: 24px;
+    gap: 16px;
+}
+[data-view="game"] .tt-serve-btn {
+    padding: 12px 24px;
+    font-size: 15px;
+}
+[data-view="game"] .tt-gamestrip-body {
+    grid-template-columns: 56px 1fr auto;
+    gap: 16px;
+}
+[data-view="game"] .tt-gamestrip-badge { transform: scale(1.15); }
+
+/* "Open rewards market" button on the Game view */
+.tt-gamestrip-openstore {
+    margin: 12px 4px 0;
+    padding: 12px 16px;
+    background: var(--phone-accent, #7C3AED);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 6px 16px -6px var(--phone-accent, #7C3AED);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.tt-gamestrip-openstore:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -8px var(--phone-accent, #7C3AED);
+}
+.tt-gamestrip-openstore:active { transform: translateY(0); }
+
+/* Serve button return-to-game pulse — brief highlight when Continue
+   playing lands the reviewer back on the Game tab. */
+@keyframes tt-serve-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(var(--tt-explain-rgb, 124, 58, 237), 0.6); transform: scale(1); }
+    60%  { box-shadow: 0 0 0 14px rgba(var(--tt-explain-rgb, 124, 58, 237), 0); transform: scale(1.06); }
+    100% { box-shadow: 0 0 0 0 rgba(var(--tt-explain-rgb, 124, 58, 237), 0); transform: scale(1); }
+}
+.tt-serve-btn.tt-serve-pulse {
+    animation: tt-serve-pulse 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* PlaySuper: tab bar sits on the light phone bg */
+[data-skin="playsuper"] .tt-view-tab { color: #6B7280; }
+[data-skin="playsuper"] .tt-view-tab:hover { color: #111827; }
+[data-skin="playsuper"] .tt-view-tab-active {
+    color: #111827;
+    background: #FFFFFF;
+    box-shadow: inset 0 -1px 0 #E5E7EB,
+                inset -1px 0 0 #E5E7EB,
+                inset 1px 0 0 #E5E7EB;
+}
+[data-skin="playsuper"] .tt-view-tab-active::after { background: #7C3AED; }
+
+/* Carrom */
+[data-skin="carromclub"] .tt-view-tab { color: #5A4530; }
+[data-skin="carromclub"] .tt-view-tab:hover { color: #2D1810; }
+[data-skin="carromclub"] .tt-view-tab-active {
+    color: #2D1810; background: #FFFFFF;
+    box-shadow: inset 0 -1px 0 #E7DFC3,
+                inset -1px 0 0 #E7DFC3,
+                inset 1px 0 0 #E7DFC3;
+}
+[data-skin="carromclub"] .tt-view-tab-active::after { background: #7C4A24; }
+
+/* Sugar */
+[data-skin="sugarrush"] .tt-view-tab { color: #5A2D42; }
+[data-skin="sugarrush"] .tt-view-tab:hover { color: #2A0A1B; }
+[data-skin="sugarrush"] .tt-view-tab-active {
+    color: #2A0A1B; background: #FFFFFF;
+    box-shadow: inset 0 -1px 0 #FFD1DC,
+                inset -1px 0 0 #FFD1DC,
+                inset 1px 0 0 #FFD1DC;
+}
+[data-skin="sugarrush"] .tt-view-tab-active::after { background: #EC407A; }
+
+
+/* Store tabs — icon over label */
+.tt-store-tab {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px 10px;
+}
+.tt-store-tab-label {
+    font-size: 12px;
+    letter-spacing: 0;
+    line-height: 1;
+}
+[data-skin="playsuper"] .tt-store-tab-label { font-family: "Poppins", sans-serif; font-weight: 500; }
+
+/* Toast badge — hold the small inline SVG at correct alignment */
+.tt-coin-toast-badge-icon {
+    background: transparent !important;
+    padding: 0;
+    width: 18px !important;
+    height: 18px !important;
+    box-shadow: none;
+    border-radius: 5px;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Game switcher — icon at 18 sits next to the game name */
+.tt-gamestrip-switch { gap: 6px; padding: 4px 12px 4px 4px; }
+.tt-gamestrip-switch svg { flex-shrink: 0; border-radius: 4px; }
+
+/* Wallet row — icon at 24 replaces the text badge */
+.tt-wallet-row-badge { padding: 0 !important; }
+
+
+/* Product glyph on card thumb — soft white texture behind the brand text */
+.tt-card-glyph {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    pointer-events: none;
+    opacity: 0.9;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.tt-card-thumb { position: relative; overflow: hidden; }
+.tt-card:hover .tt-card-glyph { transform: translate(-2px, -2px) scale(1.04); opacity: 1; }
 

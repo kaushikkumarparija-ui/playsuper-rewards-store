@@ -25,6 +25,9 @@ Frontend-only React prototype of an in-game rewards store + a studio-side consol
 13. **"Continue playing" button** — now scrolls `.tt-store` to top and focuses the Serve button; was a no-op.
 14. **Text contrast audit** — swept all four skins; fixed `.tt-track-combined` on sugarrush (was cyan on pink 1.43:1), `.tt-gamestrip-disclaimer` on PlaySuper (was 2.35:1), `.tt-store-back` globally dimmed by an earlier `[data-skin]` rule, `.tt-explain-toggle` inherited light-blue-grey on carrom/sugar top bars. All primary text now clears 4.5:1.
 15. **Daily earn cap** — new state `dailyEarnCap` (default 600) + `earnedTodayByGame`; `SERVE_ORDER` clamps earned coins to remaining cap; capped serves fire an amber "Daily cap reached — resets in 6h" toast; meter in the game strip shows "Daily earn N / cap" with bar; console slider `daily-cap-slider` (100–2000 step 50); `coinsEmittedPerDay` maths now uses `min(natural, cap)` as its ceiling.
+16. **Inline SVG icon system** — `/app/frontend/src/components/SkinIcons.jsx` exports `TabIcon` (Mall / Gift cards / Coupons illustrated tabs), `GameIcon` (rounded-tile app icons at 32/24/18/16 for switcher, wallet, toast), and `ProductGlyph` (per-category white texture behind brand text on card thumbs). No external requests.
+17. **Game / Store tab views** — phone split into a Game tab (strip full-height) and a Store tab (default). "Continue playing" now returns to Game view and pulses the Serve button. Game view has an "Open rewards market" CTA.
+18. **Carrom / Sugar contrast** — legacy `--phone-text` tokens were cream/dark against DARK bgs; light-shell change had left them wrong. Tokens rewritten so every primary string clears 4.5:1 on every skin.
 
 ### 🟠 Known defects (with file:line)
 - `RewardSheet.jsx:31` — `useEffect` missing-dependency warning on `reward`. Lint only, no runtime impact. Skipped per your earlier instruction.
