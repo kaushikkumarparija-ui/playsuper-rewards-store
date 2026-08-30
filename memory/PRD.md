@@ -24,9 +24,10 @@ Frontend-only React prototype of an in-game rewards store + a studio-side consol
 12. **Reviewer copy pass** — no leftover "Neo-Mumbai" / "SIM_LOOP" / cyberpunk strings under PlaySuper. Processing screen now says "Secure checkout · PlaySuper rails". Address is a plain Mumbai address. GameStrip disclaimer reads "Simulated gameplay · stands in for host game".
 
 ### 🟠 Known defects (with file:line)
-- **`RewardSheet.jsx:31`** — `useEffect` missing-dependency warning on `reward`. Lint only, no runtime impact. Skipped per your earlier instruction.
+- `RewardSheet.jsx:31` — `useEffect` missing-dependency warning on `reward`. Lint only, no runtime impact. Skipped per your earlier instruction.
 - **Neo-Tiffin Studio Console** — no dedicated `[data-skin="neotiffin"] .tt-console*` block. Under Neo-Tiffin the console reads as generic base dark; you explicitly cut this pass. Not a bug per your framing.
-- **Toast timing on rapid Serve mashing** — if a user clicks Serve five times inside a second, up to five toasts stack vertically. Currently no cap. Cosmetic edge case.
+- **Toast exit lag** (`GameStrip.jsx` serve/toast lane) — `AnimatePresence` keeps dropped toasts mounted for their exit animation, so during a rapid mash the raw DOM count can briefly show 4 (3 solid + 1 fading ghost). Visible/solid pills remain capped at 3 and no toast ever overflows the phone screen top / notch. Testing agent confirmed the reported defect no longer reproduces. LOW.
+- **Toast lane overlap** — during a Serve burst the coin toasts stack over the Serve button and the "Rewards market" heading. Cosmetic, pre-existing, not caused by the cap fix. LOW.
 - **Game-switch skin cascade to shell** — clicking the player-side switcher now flips the WHOLE page (top bar, notes) into the new skin, not just the phone. This is by design (full shell skins landed before your "keep shell as demo harness" note arrived), but it's opposite to the interpretation you settled on. Reverting would take ~15 min; leaving as-is looks more polished either way.
 
 ### 🔴 Not built (explicitly cut)

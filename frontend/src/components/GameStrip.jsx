@@ -24,6 +24,9 @@ export function GameStrip() {
     dispatch({ type: "SERVE_ORDER" });
     if (suppressToast) return;
     const id = Date.now() + Math.random();
+    // Cap the stack at three toasts — a reviewer mashing Serve should never
+    // see a tower of coin pills climb past the notch. Oldest drops first.
+    const MAX_TOASTS = 3;
     setToasts((t) => [
       ...t,
       {
@@ -33,7 +36,7 @@ export function GameStrip() {
         gameShort: activeGameMeta?.short || "TT",
         gameName: activeGameMeta?.name || "Tiffin Tycoon",
       },
-    ]);
+    ].slice(-MAX_TOASTS));
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 1300);
   };
 

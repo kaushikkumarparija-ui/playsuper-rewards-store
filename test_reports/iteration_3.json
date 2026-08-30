@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only verification of the rapid-Serve coin-toast cap in GameStrip.jsx (no backend). Ran 3 Playwright bursts against the preview URL. RESULT: the visual cap holds — during 12-14 click bursts (60-70ms gaps) the number of actually-visible toasts (computed opacity > 0.5) never exceeded 3, and no toast ever rendered above the phone screen top / notch (min toast top 138px vs .tt-phone-screen top 129.5px; all toasts stayed inside the 378x790 screen box). Caveat: the raw DOM count of [data-testid=coin-toast] grows 1:1 with clicks (12 nodes after 12 clicks) because framer-motion AnimatePresence keeps dropped toasts mounted for their exit animation and they linger much longer than the 0.65s transition (DOM only cleared ~1.5-2s after the mash stopped). Counted with opacity>0.1 the max was 4 (3 live + 1 fading ghost). Regressions PASS: single Serve -> exactly 1 toast 'TT +50 🪙 → Tiffin Tycoon', auto-dismissed within 1.9s; game switch pills work and toast attribution updates ('CC +35 🪙 → Carrom Club', 'SR +60 🪙 → Sugar Rush'). No console errors, no error elements.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GameStrip toast lane", "issue": "Raw DOM count of coin-toast nodes is unbounded during a mash (12 nodes after 12 clicks) — dropped toasts stay mounted well past their 0.65s exit transition, and during that window a 4th semi-transparent ghost pill is visible. Visually capped at 3 solid pills, so the reported defect is fixed, but an automated count via query_selector_all still reports >3. Consider keying off a stable id + shorter exit, or gating the exit with a mode/`initial=false` so unmount is prompt.", "selector": "[data-testid=\"coin-toast\"]", "priority": "LOW"},
+      {"component": "GameStrip toast lane", "issue": "During a burst the stack grows downward and overlays store content (the 'Rewards market' heading / reward-track card is obscured); the top toast also overlaps the Serve/Match action button. Cosmetic, pre-existing layout, not a notch overflow.", "selector": ".tt-toast-lane", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Phone preview during Serve mash", "issues": ["Toast pills overlap the Serve button and the store heading; consider offsetting the lane below the action row or fading the lane background."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional polish: make dropped toasts unmount promptly (shorter exit / AnimatePresence tuning) so even the DOM node count stays <= 3 during a mash.",
+    "Optional polish: offset .tt-toast-lane so pills don't cover the Serve button and 'Rewards market' heading."
+  ],
+  "critical_code_review_comments": [
+    "GameStrip.serve() reads state.coinsPerLevel/activeGameMeta from the render closure for the toast amount; correct today because dispatch is state-derived, but if emission changes mid-burst the toast could show a stale amount.",
+    "The 1300ms setTimeout per toast is never cleared on unmount — harmless here but leaks timers if GameStrip unmounts mid-burst."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (no backend)", "frontend": "100% on the 3 requested checks (visible-toast cap, single-toast regression, game-switch regression)"},
+  "seed_data_creation": "none",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Visible-toast cap verified via page.evaluate on computed opacity, not raw node count — raw node count is inflated by framer-motion exit nodes. Use opacity>0.5 to count live toasts. Default discoveryPhase is 'done' so toasts are not suppressed on load.",
+  "rca_of_the_issue": "The MAX_TOASTS=3 slice in setToasts correctly caps React state. Any count above 3 seen in the DOM comes from AnimatePresence exit nodes that remain mounted after being sliced out; they fade out and do not stack past the phone screen bounds, so the user-reported 'tower past the notch' no longer reproduces."
+}
