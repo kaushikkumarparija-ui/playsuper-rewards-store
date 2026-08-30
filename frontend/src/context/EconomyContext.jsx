@@ -296,6 +296,12 @@ function reducer(state, action) {
         discoveryPhase: "gate", rarityFilter: null, playerGoal: null,
       };
 
+    // Escape hatch out of the first-run demo. Without it the demo is a
+    // one-way trap: it gates the whole store, and the only exit is an action
+    // on a different tab that nothing on screen mentions.
+    case "EXIT_FIRST_RUN":
+      return { ...state, discoveryPhase: "done" };
+
     default: return state;
   }
 }

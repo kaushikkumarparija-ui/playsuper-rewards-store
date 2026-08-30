@@ -372,6 +372,20 @@ export function Store({ onContinuePlaying }) {
             <div className="tt-store-teaser-copy">
               Serve an order to trigger the discovery card.
             </div>
+            {/* Name where the exit is, and give a way out that does not
+                require finding it. The demo gates the whole store, so it
+                must never be a one-way door. */}
+            <div className="tt-store-teaser-hint">
+              The Serve button is on the <b>Game</b> tab, above.
+            </div>
+            <button
+              type="button"
+              className="tt-store-teaser-skip"
+              data-testid="skip-first-run"
+              onClick={() => dispatch({ type: "EXIT_FIRST_RUN" })}
+            >
+              Skip demo &rarr; back to the market
+            </button>
           </div>
         </div>
       )}

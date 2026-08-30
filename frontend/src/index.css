@@ -4557,3 +4557,42 @@ body {
     color: var(--phone-text);
     font-family: var(--phone-display-font, "Orbitron", sans-serif);
 }
+
+/* First-run demo escape hatch — the demo gates the whole store, so it must
+   carry both a pointer to where the real exit is and a way out of its own. */
+.tt-store-teaser-hint {
+    margin-top: 10px;
+    font-family: var(--phone-body-font, "Poppins", sans-serif);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--phone-text-dim);
+    text-transform: none;
+    letter-spacing: 0;
+}
+.tt-store-teaser-hint b { color: var(--phone-text); font-weight: 600; }
+
+.tt-store-teaser-skip {
+    all: unset;
+    cursor: pointer;
+    display: inline-block;
+    margin-top: 12px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: var(--phone-body-font, "Poppins", sans-serif);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--phone-surface);
+    background: var(--phone-accent);
+}
+.tt-store-teaser-skip:hover { filter: brightness(1.08); }
+.tt-store-teaser-skip:focus-visible {
+    outline: 2px solid var(--phone-accent);
+    outline-offset: 2px;
+}
+[data-skin="neotiffin"] .tt-store-teaser-skip {
+    color: var(--void);
+    clip-path: var(--clip-sm, none);
+    border-radius: 0;
+}
