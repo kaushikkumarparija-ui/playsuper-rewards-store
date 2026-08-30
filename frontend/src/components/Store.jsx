@@ -239,14 +239,22 @@ function WalletBreakdownSheet({ open, onClose }) {
                   <div className="tt-wallet-row-head">
                     <span className={`tt-wallet-row-badge tt-wallet-badge-${r.id}`}>{r.short}</span>
                     <span className="tt-wallet-row-name">{r.name}</span>
-                    <span className="tt-wallet-row-coins">
+                    <motion.span
+                      key={r.coins}
+                      className="tt-wallet-row-coins"
+                      initial={{ scale: 1.18, color: "var(--coin)" }}
+                      animate={{ scale: 1, color: "inherit" }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    >
                       {r.coins.toLocaleString("en-IN")} <span className="tt-wallet-coin-sm">🪙</span>
-                    </span>
+                    </motion.span>
                   </div>
                   <div className="tt-wallet-row-bar" aria-hidden>
-                    <div
+                    <motion.div
                       className={`tt-wallet-row-fill tt-wallet-fill-${r.id}`}
-                      style={{ width: `${Math.round(r.pct * 100)}%` }}
+                      initial={false}
+                      animate={{ width: `${Math.round(r.pct * 100)}%` }}
+                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     />
                   </div>
                   <div className="tt-wallet-row-share">{Math.round(r.pct * 100)}% of total</div>

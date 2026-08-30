@@ -82,6 +82,48 @@ export function StudioConsole() {
 
   const guardrail = guardrailState(derived.avgPrice);
 
+  // Prescriptive helpers: state the current value, then the exact change
+  // that would fix it, with the actual computed threshold.
+  const roundToStep = (v, step) => Math.ceil(v / step) * step;
+
+  // Rate at which cashback fully offsets gross (net = 0).
+  const rateToNeutral = derived.iapGross > 0
+    ? Math.min(60, roundToStep(derived.iapGross / 0.15, 5))
+    : 0;
+  const rateReachableByCashback = derived.iapGross <= 60 * 0.15; // gross ≤ 9
+
+  // Rarity price prescriptions — how much to raise Legendary to hit avg ≥ 350.
+  const otherRarities =
+    state.rarityPrices.common + state.rarityPrices.rare + state.rarityPrices.epic;
+  const legendaryForGreen = Math.max(
+    state.rarityPrices.epic + 40, // respects clamp
+    4 * 350 - otherRarities
+  );
+  const legendaryForAmber = Math.max(
+    state.rarityPrices.epic + 40,
+    4 * 250 - otherRarities
+  );
+
+  // Epic price prescription to bring sink flow back into the 40–80% band.
+  const currentEpic = state.rarityPrices.epic;
+  const targetSinkAvg = 480; // maps to sinkPct ≈ 60 (middle of green)
+  const epicDelta = Math.round(4 * (targetSinkAvg - derived.avgPrice));
+  const targetEpic = Math.max(
+    state.rarityPrices.rare + 40,
+    Math.min(state.rarityPrices.legendary - 40, currentEpic + epicDelta)
+  );
+
+  // Ladder-inverted diagnosis — which tier is out of order.
+  const invertedPair = (() => {
+    for (let i = 1; i < RARITY_ORDER.length; i++) {
+      const prev = state.rarityPrices[RARITY_ORDER[i - 1]];
+      const curr = state.rarityPrices[RARITY_ORDER[i]];
+      if (curr <= prev)
+        return { higher: RARITY_LABEL[RARITY_ORDER[i]], lower: RARITY_LABEL[RARITY_ORDER[i - 1]], lowerPrice: prev };
+    }
+    return null;
+  })();
+
   const guardrails = [
     {
       id: "iap-canni",
@@ -93,9 +135,9 @@ export function StudioConsole() {
       hint:
         derived.iapNet <= 0
           ? `Gross \u2212${derived.iapGross.toFixed(1)}% offset by ${derived.iapOffset.toFixed(1)} pts cashback. Store is driving IAP.`
-          : derived.iapNet <= 3
-          ? `Gross \u2212${derived.iapGross.toFixed(1)}%. Cashback offsets ${derived.iapOffset.toFixed(1)} pts. Near IAP-neutral.`
-          : `Gross \u2212${derived.iapGross.toFixed(1)}%. Cashback offsets only ${derived.iapOffset.toFixed(1)} pts. Raise cashback or rarity prices.`,
+          : rateReachableByCashback
+          ? `\u2212${derived.iapNet.toFixed(1)}% net \u00b7 raise cashback to ${rateToNeutral} coins per \u20b9100 to reach neutral.`
+          : `\u2212${derived.iapNet.toFixed(1)}% net \u00b7 max cashback won't cover it. Raise Legendary above \u20b9${legendaryForGreen} to shrink gross.`,
       status:
         derived.iapNet <= 0 ? "green" : derived.iapNet <= 3 ? "amber" : "red",
     },
@@ -105,10 +147,10 @@ export function StudioConsole() {
       value: Math.round(derived.avgPrice).toString(),
       hint:
         guardrail === "green"
-          ? "Balanced against the coin firehose."
+          ? `\u20b9${Math.round(derived.avgPrice)} avg \u00b7 balanced against the coin firehose.`
           : guardrail === "amber"
-          ? "Getting cheap. Free-with-coins is dominating."
-          : "Too cheap. The store will empty itself.",
+          ? `\u20b9${Math.round(derived.avgPrice)} avg \u00b7 raise Legendary to \u20b9${legendaryForGreen} to clear the \u20b9350 line.`
+          : `\u20b9${Math.round(derived.avgPrice)} avg \u00b7 below the \u20b9250 floor. Raise Legendary to \u20b9${legendaryForAmber} to lift it.`,
       status: guardrail,
     },
     {
@@ -117,10 +159,10 @@ export function StudioConsole() {
       value: `${derived.sinkPct}%`,
       hint:
         derived.sinkPct > 40 && derived.sinkPct < 80
-          ? "Healthy drain — coins move, players spend."
+          ? `${derived.sinkPct}% \u00b7 healthy drain \u2014 coins move, players spend.`
           : derived.sinkPct <= 40
-          ? "Coins piling up. Consider cheaper rare rewards."
-          : "Draining too fast. Consider a legendary reward.",
+          ? `${derived.sinkPct}% \u00b7 below the 40% floor. Drop Epic to \u2248\u20b9${targetEpic} coins to lift the drain.`
+          : `${derived.sinkPct}% \u00b7 above the 80% ceiling. Raise Epic to \u2248\u20b9${targetEpic} coins to slow it.`,
       status: derived.sinkPct > 40 && derived.sinkPct < 80 ? "green" : "amber",
     },
     {
@@ -128,7 +170,9 @@ export function StudioConsole() {
       label: "Rarity ladder integrity",
       value: derived.ladderStrict ? "OK" : "Inverted",
       hint: derived.ladderStrict
-        ? "Common < Rare < Epic < Legendary. Ladder is monotonic — sliders are clamped so studios cannot accidentally break their own economy."
+        ? "Common < Rare < Epic < Legendary. Ladder is monotonic \u2014 sliders are clamped so studios cannot accidentally break their own economy."
+        : invertedPair
+        ? `${invertedPair.higher} is priced at or below ${invertedPair.lower} (\u20b9${invertedPair.lowerPrice}). Raise ${invertedPair.higher} above ${invertedPair.lower} to restore the ladder.`
         : "A higher rarity is priced below a lower one. Fix before shipping.",
       status: derived.ladderStrict ? "green" : "red",
     },

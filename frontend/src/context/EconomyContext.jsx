@@ -39,8 +39,8 @@ const initialState = {
 
   savedAddress: {
     name: "Aarav Mehta",
-    line1: "Flat 402, Neo-Bandra Heights",
-    line2: "Sector 7, Neo-Mumbai 400051",
+    line1: "Flat 402, Bandra Heights",
+    line2: "Linking Road, Mumbai 400051",
     phone: "+91 98•• ••34",
   },
   savedUpi: "player@ybl",

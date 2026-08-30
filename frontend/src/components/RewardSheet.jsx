@@ -311,7 +311,7 @@ export function RewardSheet({ reward, onClose }) {
                   {cashDue > 0 ? "Charging UPI…" : "Issuing your reward…"}
                 </div>
                 <div className="tt-sheet-processing-sub">
-                  Encrypted · Neo-Mumbai node
+                  Secure checkout · PlaySuper rails
                 </div>
               </div>
             )}

@@ -968,16 +968,59 @@ body {
     background: rgba(255,182,39,0.14);
     color: var(--coin);
     border: 1px solid rgba(255,182,39,0.45);
-    padding: 5px 10px;
+    padding: 5px 10px 5px 5px;
     font-family: "Share Tech Mono", monospace;
     font-size: 11px; font-weight: 500;
     letter-spacing: 0.06em;
-    display: inline-flex; align-items: center; gap: 4px;
+    display: inline-flex; align-items: center; gap: 6px;
     backdrop-filter: blur(6px);
     clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
     box-shadow: 0 0 12px -4px var(--coin);
 }
 .tt-coin-toast-icon { font-size: 12px; }
+.tt-coin-toast-badge {
+    width: 20px; height: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: "Orbitron", sans-serif;
+    font-weight: 700;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    border-radius: 6px;
+    color: #FFFFFF;
+    flex-shrink: 0;
+}
+.tt-coin-toast-amt {
+    font-family: "Share Tech Mono", monospace;
+    font-weight: 500;
+}
+.tt-coin-toast-arrow {
+    color: currentColor; opacity: 0.5;
+    font-size: 10px;
+}
+.tt-coin-toast-game {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: currentColor; opacity: 0.85;
+    font-weight: 500;
+}
+[data-skin="playsuper"] .tt-coin-toast-badge {
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+    border-radius: 6px;
+}
+[data-skin="playsuper"] .tt-coin-toast-amt {
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0;
+    font-weight: 700;
+}
+[data-skin="playsuper"] .tt-coin-toast-game {
+    font-family: "Poppins", sans-serif;
+    letter-spacing: 0;
+    font-weight: 500;
+    opacity: 0.85;
+}
 
 /* =====================================================================
    STORE
@@ -3815,4 +3858,228 @@ body {
     font-size: 11px;
     opacity: 0.75;
 }
+
+
+/* =====================================================================
+   CARROM CLUB SHELL — cream page, walnut accent, baize-green success.
+   Full identity swap: top bar, page background, phone bezel, notes column.
+   ===================================================================== */
+[data-skin="carromclub"].tt-root {
+    background: #F5EDD8;
+    color: #2D1810;
+}
+[data-skin="carromclub"].tt-root::before,
+[data-skin="carromclub"].tt-root::after { display: none !important; }
+
+[data-skin="carromclub"] .tt-topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E7DFC3;
+    backdrop-filter: none;
+}
+[data-skin="carromclub"] .tt-topbar-logo {
+    background: linear-gradient(135deg, #C69B6D, #7C4A24);
+    color: #FFF8E7;
+    clip-path: none; border-radius: 10px;
+    font-family: "Poppins", sans-serif; font-weight: 700;
+    letter-spacing: 0;
+    box-shadow: 0 4px 12px rgba(124, 74, 36, 0.30);
+}
+[data-skin="carromclub"] .tt-topbar-brandline {
+    font-family: "Poppins", sans-serif; font-weight: 600; font-size: 15px;
+    letter-spacing: -0.01em; text-transform: none;
+    color: #2D1810; text-shadow: none;
+}
+[data-skin="carromclub"] .tt-topbar-brandsub {
+    font-family: "Poppins", sans-serif; font-size: 11px;
+    color: #7A5A3E; letter-spacing: 0; text-transform: none;
+}
+[data-skin="carromclub"] .tt-topbar-meta {
+    font-family: "Poppins", sans-serif; font-size: 12px;
+    color: #7A5A3E; letter-spacing: 0; text-transform: none; font-weight: 500;
+}
+[data-skin="carromclub"] .tt-topbar-meta-dot {
+    background: #2F6E3E; box-shadow: none; transform: none; border-radius: 999px;
+}
+[data-skin="carromclub"] .tt-mode-switch {
+    background: #F0E5CC; border: 1px solid #E7DFC3;
+    clip-path: none; border-radius: 999px; backdrop-filter: none;
+}
+[data-skin="carromclub"] .tt-mode-btn {
+    font-family: "Poppins", sans-serif; font-weight: 500;
+    letter-spacing: 0; text-transform: none; color: #7A5A3E; font-size: 13px;
+}
+[data-skin="carromclub"] .tt-mode-btn:hover { color: #2D1810; }
+[data-skin="carromclub"] .tt-mode-btn-active {
+    background: #7C4A24; color: #FFF8E7;
+    clip-path: none; border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(124, 74, 36, 0.35);
+}
+
+/* Phone frame — light cream bezel, no tilt */
+[data-skin="carromclub"] .tt-phone-outer {
+    transform: none !important;
+    filter: drop-shadow(0 20px 40px rgba(124, 74, 36, 0.18))
+            drop-shadow(0 12px 30px rgba(45, 24, 16, 0.08)) !important;
+}
+[data-skin="carromclub"] .tt-phone-bezel {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F5EDD8 100%);
+    border: 1px solid #E7DFC3;
+    clip-path: none; border-radius: 44px;
+    box-shadow: 0 30px 60px -20px rgba(124, 74, 36, 0.25),
+                0 20px 40px -20px rgba(45, 24, 16, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+[data-skin="carromclub"] .tt-phone-notch { display: none; }
+[data-skin="carromclub"] .tt-phone-screen { clip-path: none; border-radius: 34px; }
+[data-skin="carromclub"] .tt-phone-caption {
+    color: #7A5A3E; letter-spacing: 0.02em; text-transform: none;
+    font-family: "Poppins", sans-serif; font-size: 11px;
+}
+[data-skin="carromclub"] .tt-phone-caption-dot {
+    background: #7C4A24; box-shadow: none; transform: none; border-radius: 999px;
+}
+
+/* PlayerNotes column — walnut on cream */
+[data-skin="carromclub"] .tt-notes { color: #2D1810; font-family: "Poppins", sans-serif; }
+[data-skin="carromclub"] .tt-notes-eyebrow { color: #7C4A24; font-family: "Poppins", sans-serif; letter-spacing: 0.02em; font-weight: 600; text-transform: none; font-size: 12px; }
+[data-skin="carromclub"] .tt-notes-h1 { font-family: "Poppins", sans-serif; letter-spacing: -0.02em; color: #2D1810; text-shadow: none; text-transform: none; font-weight: 700; }
+[data-skin="carromclub"] .tt-notes-h1-accent { color: #7C4A24; text-shadow: none; font-style: italic; font-weight: 600; }
+[data-skin="carromclub"] .tt-notes-lede { color: #5A4530; font-family: "Poppins", sans-serif; font-weight: 400; }
+[data-skin="carromclub"] .tt-note-card {
+    background: #FFFFFF; border-color: #E7DFC3;
+    clip-path: none; border-radius: 16px; backdrop-filter: none;
+    box-shadow: 0 1px 3px rgba(45, 24, 16, 0.05);
+}
+[data-skin="carromclub"] .tt-note-card:hover { border-color: #C69B6D; box-shadow: 0 8px 20px -8px rgba(124, 74, 36, 0.22); }
+[data-skin="carromclub"] .tt-note-tag { color: #7C4A24; font-family: "Poppins", sans-serif; letter-spacing: 0.02em; text-transform: none; font-weight: 600; font-size: 11px; }
+[data-skin="carromclub"] .tt-note-title { font-family: "Poppins", sans-serif; color: #2D1810; letter-spacing: -0.01em; text-transform: none; font-weight: 600; }
+[data-skin="carromclub"] .tt-note-body { color: #5A4530; font-family: "Poppins", sans-serif; font-weight: 400; }
+[data-skin="carromclub"] .tt-note-card-cta {
+    background: linear-gradient(180deg, #FBF3DD, #F0E5CC);
+    border-color: #E7DFC3; clip-path: none; border-radius: 16px; backdrop-filter: none;
+}
+[data-skin="carromclub"] .tt-note-card-cta:hover { border-color: #7C4A24; box-shadow: 0 8px 24px -6px rgba(124, 74, 36, 0.30); }
+[data-skin="carromclub"] .tt-note-card-cta .tt-note-tag { color: #7C4A24; }
+[data-skin="carromclub"] .tt-note-arrow { color: #7C4A24; }
+[data-skin="carromclub"] .tt-notes-stat {
+    background: #FFFFFF; border-color: #E7DFC3;
+    clip-path: none; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(45, 24, 16, 0.04);
+}
+[data-skin="carromclub"] .tt-notes-stat-label { color: #7A5A3E; font-family: "Poppins", sans-serif; letter-spacing: 0.02em; text-transform: uppercase; font-size: 10px; }
+[data-skin="carromclub"] .tt-notes-stat-value { color: #2D1810; font-family: "Poppins", sans-serif; letter-spacing: -0.01em; }
+
+/* =====================================================================
+   SUGAR RUSH SHELL — bubblegum page, candy-pink accent, grape secondary.
+   ===================================================================== */
+[data-skin="sugarrush"].tt-root {
+    background: #FFF0F6;
+    color: #2A0A1B;
+}
+[data-skin="sugarrush"].tt-root::before,
+[data-skin="sugarrush"].tt-root::after { display: none !important; }
+
+[data-skin="sugarrush"] .tt-topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #FFD1DC;
+    backdrop-filter: none;
+}
+[data-skin="sugarrush"] .tt-topbar-logo {
+    background: linear-gradient(135deg, #FF9AC1, #EC407A);
+    color: #FFFFFF;
+    clip-path: none; border-radius: 10px;
+    font-family: "Poppins", sans-serif; font-weight: 700;
+    letter-spacing: 0;
+    box-shadow: 0 4px 12px rgba(236, 64, 122, 0.30);
+}
+[data-skin="sugarrush"] .tt-topbar-brandline {
+    font-family: "Poppins", sans-serif; font-weight: 600; font-size: 15px;
+    letter-spacing: -0.01em; text-transform: none;
+    color: #2A0A1B; text-shadow: none;
+}
+[data-skin="sugarrush"] .tt-topbar-brandsub {
+    font-family: "Poppins", sans-serif; font-size: 11px;
+    color: #7A4260; letter-spacing: 0; text-transform: none;
+}
+[data-skin="sugarrush"] .tt-topbar-meta {
+    font-family: "Poppins", sans-serif; font-size: 12px;
+    color: #7A4260; letter-spacing: 0; text-transform: none; font-weight: 500;
+}
+[data-skin="sugarrush"] .tt-topbar-meta-dot {
+    background: #10B981; box-shadow: none; transform: none; border-radius: 999px;
+}
+[data-skin="sugarrush"] .tt-mode-switch {
+    background: #FFE4EE; border: 1px solid #FFD1DC;
+    clip-path: none; border-radius: 999px; backdrop-filter: none;
+}
+[data-skin="sugarrush"] .tt-mode-btn {
+    font-family: "Poppins", sans-serif; font-weight: 500;
+    letter-spacing: 0; text-transform: none; color: #7A4260; font-size: 13px;
+}
+[data-skin="sugarrush"] .tt-mode-btn:hover { color: #2A0A1B; }
+[data-skin="sugarrush"] .tt-mode-btn-active {
+    background: #EC407A; color: #FFFFFF;
+    clip-path: none; border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(236, 64, 122, 0.35);
+}
+
+/* Phone frame */
+[data-skin="sugarrush"] .tt-phone-outer {
+    transform: none !important;
+    filter: drop-shadow(0 20px 40px rgba(236, 64, 122, 0.18))
+            drop-shadow(0 12px 30px rgba(42, 10, 27, 0.08)) !important;
+}
+[data-skin="sugarrush"] .tt-phone-bezel {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFE4EE 100%);
+    border: 1px solid #FFD1DC;
+    clip-path: none; border-radius: 44px;
+    box-shadow: 0 30px 60px -20px rgba(236, 64, 122, 0.25),
+                0 20px 40px -20px rgba(42, 10, 27, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+[data-skin="sugarrush"] .tt-phone-notch { display: none; }
+[data-skin="sugarrush"] .tt-phone-screen { clip-path: none; border-radius: 34px; }
+[data-skin="sugarrush"] .tt-phone-caption {
+    color: #7A4260; letter-spacing: 0.02em; text-transform: none;
+    font-family: "Poppins", sans-serif; font-size: 11px;
+}
+[data-skin="sugarrush"] .tt-phone-caption-dot {
+    background: #EC407A; box-shadow: none; transform: none; border-radius: 999px;
+}
+
+/* PlayerNotes column */
+[data-skin="sugarrush"] .tt-notes { color: #2A0A1B; font-family: "Poppins", sans-serif; }
+[data-skin="sugarrush"] .tt-notes-eyebrow { color: #EC407A; font-family: "Poppins", sans-serif; letter-spacing: 0.02em; font-weight: 600; text-transform: none; font-size: 12px; }
+[data-skin="sugarrush"] .tt-notes-h1 { font-family: "Poppins", sans-serif; letter-spacing: -0.02em; color: #2A0A1B; text-shadow: none; text-transform: none; font-weight: 700; }
+[data-skin="sugarrush"] .tt-notes-h1-accent { color: #EC407A; text-shadow: none; font-style: italic; font-weight: 600; }
+[data-skin="sugarrush"] .tt-notes-lede { color: #5A2D42; font-family: "Poppins", sans-serif; font-weight: 400; }
+[data-skin="sugarrush"] .tt-note-card {
+    background: #FFFFFF; border-color: #FFD1DC;
+    clip-path: none; border-radius: 16px; backdrop-filter: none;
+    box-shadow: 0 1px 3px rgba(42, 10, 27, 0.05);
+}
+[data-skin="sugarrush"] .tt-note-card:hover { border-color: #FF9AC1; box-shadow: 0 8px 20px -8px rgba(236, 64, 122, 0.22); }
+[data-skin="sugarrush"] .tt-note-tag { color: #EC407A; font-family: "Poppins", sans-serif; letter-spacing: 0.02em; text-transform: none; font-weight: 600; font-size: 11px; }
+[data-skin="sugarrush"] .tt-note-title { font-family: "Poppins", sans-serif; color: #2A0A1B; letter-spacing: -0.01em; text-transform: none; font-weight: 600; }
+[data-skin="sugarrush"] .tt-note-body { color: #5A2D42; font-family: "Poppins", sans-serif; font-weight: 400; }
+[data-skin="sugarrush"] .tt-note-card-cta {
+    background: linear-gradient(180deg, #FFE4EE, #FFD1DC);
+    border-color: #FFB8CC; clip-path: none; border-radius: 16px; backdrop-filter: none;
+}
+[data-skin="sugarrush"] .tt-note-card-cta:hover { border-color: #EC407A; box-shadow: 0 8px 24px -6px rgba(236, 64, 122, 0.30); }
+[data-skin="sugarrush"] .tt-note-card-cta .tt-note-tag { color: #EC407A; }
+[data-skin="sugarrush"] .tt-note-arrow { color: #EC407A; }
+[data-skin="sugarrush"] .tt-notes-stat {
+    background: #FFFFFF; border-color: #FFD1DC;
+    clip-path: none; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(42, 10, 27, 0.04);
+}
+[data-skin="sugarrush"] .tt-notes-stat-label { color: #7A4260; font-family: "Poppins", sans-serif; letter-spacing: 0.02em; text-transform: uppercase; font-size: 10px; }
+[data-skin="sugarrush"] .tt-notes-stat-value { color: #2A0A1B; font-family: "Poppins", sans-serif; letter-spacing: -0.01em; }
+
+/* Shared: kill decorative overlays inside notes for both new skins */
+[data-skin="carromclub"] .tt-card-thumb::before,
+[data-skin="carromclub"] .tt-track::before,
+[data-skin="sugarrush"] .tt-card-thumb::before,
+[data-skin="sugarrush"] .tt-track::before { display: none !important; }
 

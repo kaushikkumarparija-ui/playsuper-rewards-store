@@ -24,8 +24,17 @@ export function GameStrip() {
     dispatch({ type: "SERVE_ORDER" });
     if (suppressToast) return;
     const id = Date.now() + Math.random();
-    setToasts((t) => [...t, { id, amount: state.coinsPerLevel, game: state.activeGame }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 1100);
+    setToasts((t) => [
+      ...t,
+      {
+        id,
+        amount: state.coinsPerLevel,
+        gameId: state.activeGame,
+        gameShort: activeGameMeta?.short || "TT",
+        gameName: activeGameMeta?.name || "Tiffin Tycoon",
+      },
+    ]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 1300);
   };
 
   return (
@@ -99,19 +108,25 @@ export function GameStrip() {
               key={t.id}
               className="tt-coin-toast"
               data-testid="coin-toast"
-              initial={{ opacity: 0, y: 6, scale: 0.9 }}
-              animate={{ opacity: 1, y: -18, scale: 1 }}
-              exit={{ opacity: 0, y: -34 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 8, scale: 0.9 }}
+              animate={{ opacity: 1, y: -20, scale: 1 }}
+              exit={{ opacity: 0, y: -38 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             >
-              +{t.amount} <span className="tt-coin-toast-icon">🪙</span>
+              <span className={`tt-coin-toast-badge tt-wallet-badge-${t.gameId}`}>
+                {t.gameShort}
+              </span>
+              <span className="tt-coin-toast-amt">+{t.amount}</span>
+              <span className="tt-coin-toast-icon">🪙</span>
+              <span className="tt-coin-toast-arrow" aria-hidden>→</span>
+              <span className="tt-coin-toast-game">{t.gameName}</span>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
       <div className="tt-gamestrip-disclaimer" data-testid="game-disclaimer">
-        SIM_LOOP · stands in for host game
+        Simulated gameplay · stands in for host game
       </div>
     </div>
   );
