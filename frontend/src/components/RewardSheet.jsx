@@ -131,12 +131,10 @@ export function RewardSheet({ reward, onClose }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            drag="y"
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={0.25}
-            onDragEnd={(_, info) => {
-              if (info.offset.y > 100 || info.velocity.y > 400) close();
-            }}
+            /* No drag-to-dismiss: framer-motion sets touch-action: pan-x on a
+               drag="y" element, which blocks vertical touch scrolling of the
+               sheet's own content — the checkout could not be scrolled on a
+               phone. Close button and tap-outside remain. */
           >
             <div className="tt-sheet-drag-handle" aria-hidden />
             <button

@@ -425,12 +425,10 @@ export function Store({ onContinuePlaying, onOpenStudio }) {
                 data-testid="why-sheet"
                 initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                drag="y"
-                dragConstraints={{ top: 0, bottom: 0 }}
-                dragElastic={0.3}
-                onDragEnd={(_, info) => {
-                  if (info.offset.y > 90 || info.velocity.y > 400) setWhyOpen(false);
-                }}
+            /* No drag-to-dismiss: framer-motion sets touch-action: pan-x on a
+               drag="y" element, which blocks vertical touch scrolling of the
+               sheet's own content — the checkout could not be scrolled on a
+               phone. Close button and tap-outside remain. */
               >
                 <div className="tt-sheet-drag-handle" aria-hidden />
                 <div className="tt-why-sheet-inner">
