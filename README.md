@@ -1,6 +1,32 @@
-# Tiffin Tycoon — Rewards Store Prototype
+# Tiffin Tycoon — In-Game Rewards Store Prototype
 
-Frontend-only React prototype of an in-game rewards store + a live studio-side console configuring it in real-time. Simulates PlaySuper-style multi-game wallet, cashback/purchase-earn, prescriptive guardrails, and four skinnable identities (PlaySuper light default, Neo-Tiffin cyberpunk, Carrom Club, Sugar Rush).
+**A working prototype of an in-game rewards store, plus a live studio console for tuning its economy.** Players earn coins across several games and spend them on real-world rewards. Meanwhile a game studio adjusts prices, cashback and caps on a dashboard, and sees in real time whether those settings help or hurt in-app purchase revenue.
+
+It's built around a PlaySuper-style rewards model: a multi-game wallet, purchase cashback and real-world rewards.
+
+---
+
+## Highlights
+
+**Player side (mobile view)**
+- **Reward track:** milestones by rarity, with your balance marked on it and a sticky goal bar.
+- **Smart shelves:** rewards sorted into *Free with coins*, *Top up with cash* and *Keep playing to unlock*.
+- **Multi-game wallet:** separate balances for three games, shown as one combined total. At checkout the cost is split proportionally across games using a largest-remainder split, and the confirmation shows exactly which wallets paid.
+- **Cashback on purchase:** checkout previews "Earns you back +N coins". The coin balance visibly ticks down on payment, then back up when the cashback lands.
+- **Daily earn cap** with a meter and a friendly notice when you reach it.
+
+**Studio side (desktop console)**
+- **Live sliders** for reward prices by rarity, coin conversion rate, cashback rate and the daily cap. Every change shows up immediately in the player's phone beside it.
+- **Prescriptive guardrails:** each health check (net IAP impact, average reward value, coin sink and price ladder order) doesn't just turn red. It names the exact change that fixes it, for example *"−1.5% net · raise cashback to 30 coins per ₹100 to reach neutral"*.
+
+**Presentation**
+- **Explain Mode:** 18 annotations explaining the *what*, *why* and *business value* of each element. On desktop they appear as hover cards; on mobile, as bottom sheets.
+- **Four complete skins:** PlaySuper (light), Carrom Club, Sugar Rush and Neo-Tiffin (cyberpunk). Each restyles the whole shell, and every skin was checked for WCAG text contrast.
+- **Fully responsive**, including touch-friendly bottom sheets and a console that works on mobile.
+
+## Tech stack
+
+React 19 · Tailwind CSS · Framer Motion · shadcn/ui · `useReducer`-based state (one economy context) · runs as a static site with no backend
 
 ---
 
@@ -108,4 +134,4 @@ No automated test suite. Component behaviour has been verified with the Playwrig
 
 ## Licence
 
-Private prototype. No licence granted.
+All rights reserved. Shared publicly as a portfolio piece; no licence to reuse is granted.
